@@ -5,6 +5,7 @@ import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, Respons
 import {
   ChartConfig,
   ChartContainer,
+  ChartTooltip,
   ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
@@ -71,3 +72,4 @@ export default function MonthlyTrendsBarChart({ data }: MonthlyTrendsBarChartPro
     </ChartContainer>
   )
 }
+
