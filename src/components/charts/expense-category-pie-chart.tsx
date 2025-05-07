@@ -1,11 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip, Legend } from "recharts"
+import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip as RechartsTooltip, Legend } from "recharts"
 
 import {
   ChartConfig,
   ChartContainer,
+  ChartTooltip,
   ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
@@ -106,3 +107,4 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     </ChartContainer>
   )
 }
+
