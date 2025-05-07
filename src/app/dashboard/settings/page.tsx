@@ -1,10 +1,12 @@
+"use client";
+
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { UserCircle, Bell, ShieldCheck, Palette, KeyRound, Mail } from 'lucide-react';
+import { UserCircle, Bell, ShieldCheck, Palette, KeyRound, Mail, Settings as SettingsIcon, Sun, Moon } from 'lucide-react'; // Renamed Settings to SettingsIcon to avoid conflict
 import { useAuth } from '@/contexts/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { updateProfile, updateEmail, reauthenticateWithCredential, EmailAuthProvider, updatePassword } from 'firebase/auth';
@@ -121,7 +123,7 @@ export default function SettingsPage() {
   return (
     <div className="grid auto-rows-max items-start gap-4 md:gap-8">
       <div className="flex items-center">
-        <Settings className="mr-2 h-6 w-6 text-primary" />
+        <SettingsIcon className="mr-2 h-6 w-6 text-primary" />
         <h1 className="text-2xl font-semibold">Settings</h1>
       </div>
       <p className="text-muted-foreground">
