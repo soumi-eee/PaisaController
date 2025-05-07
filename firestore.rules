@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users collection:
+    // - Anyone can create a user profile (e.g., on signup).
+    // - Authenticated users can only read, update, or delete their OWN profile.
+    match /users/{userId} {
+      allow create: if request.auth != null; // Allow user creation if authenticated (e.g. post-signup)
+      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Transactions collection:
+    // - Users can create transactions if the 'userId' in the new document matches their auth UID.
+    // - Users can only read, update, or delete transactions where 'userId' matches their auth UID.
+    match /transactions/{transactionId} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Example for a subcollection structure if preferred:
+    // match /users/{userId}/transactions/{transactionId} {
+    //   allow read, write: if request.auth != null && request.auth.uid == userId;
+    // }
+
+    // Placeholder for Budgets collection
+    // match /budgets/{budgetId} {
+    //   allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    //   allow read, update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    // }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
