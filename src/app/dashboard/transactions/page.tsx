@@ -1,3 +1,5 @@
+"use client";
+
 // This is a placeholder for the full transactions management page.
 // For now, it will re-use the recent transactions list and dashboard components.
 // Future development would include filtering, sorting, pagination, and a dedicated "Add Transaction" form/modal.
