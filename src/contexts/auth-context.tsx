@@ -2,7 +2,7 @@
 
 import type { User } from 'firebase/auth';
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { auth } from '@/lib/firebase/firebase.config'; // Updated import path
+import { auth } from '@/lib/firebase/firebase'; // Ensure this path is correct
 import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 
