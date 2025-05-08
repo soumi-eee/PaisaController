@@ -3,6 +3,7 @@ import RecentTransactionsList from '@/components/transactions/recent-transaction
 import ExpenseCategoryPieChart from '@/components/charts/expense-category-pie-chart';
 import MonthlyTrendsBarChart from '@/components/charts/monthly-trends-bar-chart';
 import type { Transaction } from '@/lib/types'; // Using the shared Transaction type
+import { Wallet, TrendingUp, TrendingDown, ListChecks, LineChart, PieChart as PieChartIcon } from 'lucide-react';
 
 // Dummy data for now - will be replaced with Firestore data
 const dummyTransactions: Transaction[] = [
@@ -40,9 +41,12 @@ export default function DashboardPage() {
     <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
         <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Current Balance</CardDescription>
-            <CardTitle className="text-4xl">₹{currentBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <div>
+              <CardDescription>Current Balance</CardDescription>
+              <CardTitle className="text-4xl">₹{currentBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
+            </div>
+            <Wallet className="h-8 w-8 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">
@@ -51,9 +55,12 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Monthly Income</CardDescription>
-            <CardTitle className="text-4xl text-positive">₹{monthlyIncome.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <div>
+              <CardDescription>Monthly Income</CardDescription>
+              <CardTitle className="text-4xl text-positive">₹{monthlyIncome.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
+            </div>
+            <TrendingUp className="h-8 w-8 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">
@@ -62,9 +69,12 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Monthly Expenses</CardDescription>
-            <CardTitle className="text-4xl text-destructive">₹{Math.abs(monthlyExpenses).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <div>
+              <CardDescription>Monthly Expenses</CardDescription>
+              <CardTitle className="text-4xl text-destructive">₹{Math.abs(monthlyExpenses).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
+            </div>
+            <TrendingDown className="h-8 w-8 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">
@@ -73,9 +83,12 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
          <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Total Transactions</CardDescription>
-            <CardTitle className="text-4xl">{dummyTransactions.length}</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <div>
+              <CardDescription>Total Transactions</CardDescription>
+              <CardTitle className="text-4xl">{dummyTransactions.length}</CardTitle>
+            </div>
+            <ListChecks className="h-8 w-8 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">
@@ -86,18 +99,24 @@ export default function DashboardPage() {
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="lg:col-span-4">
-          <CardHeader>
-            <CardTitle>Monthly Trends</CardTitle>
-            <CardDescription>Income vs. Expenses over the last 6 months.</CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <div>
+              <CardTitle>Monthly Trends</CardTitle>
+              <CardDescription>Income vs. Expenses over the last 6 months.</CardDescription>
+            </div>
+            <LineChart className="h-6 w-6 text-primary" />
           </CardHeader>
           <CardContent className="pl-2">
             <MonthlyTrendsBarChart data={dummyMonthlyData} />
           </CardContent>
         </Card>
         <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Expense Categories</CardTitle>
-            <CardDescription>Breakdown of expenses by category for this month.</CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <div>
+              <CardTitle>Expense Categories</CardTitle>
+              <CardDescription>Breakdown of expenses by category for this month.</CardDescription>
+            </div>
+            <PieChartIcon className="h-6 w-6 text-primary" />
           </CardHeader>
           <CardContent className="flex justify-center"> {/* Centering pie chart */}
             <ExpenseCategoryPieChart data={dummyExpenseData} />

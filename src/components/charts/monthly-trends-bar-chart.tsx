@@ -5,7 +5,7 @@ import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, Respons
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltip as ShadcnChartTooltip, // Renamed to avoid conflict
+  ChartTooltip, 
   ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
@@ -44,7 +44,10 @@ export default function MonthlyTrendsBarChart({ data }: MonthlyTrendsBarChartPro
   return (
     <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsBarChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
+        <RechartsBarChart 
+          data={data} 
+          margin={{ top: 5, right: 10, left: 15, bottom: 5 }} // Increased left margin
+        >
           <CartesianGrid vertical={false} strokeDasharray="3 3" />
           <XAxis
             dataKey="month"
@@ -58,9 +61,9 @@ export default function MonthlyTrendsBarChart({ data }: MonthlyTrendsBarChartPro
             tickLine={false}
             axisLine={false}
             tickMargin={10}
-            width={50}
+            width={70} // Increased width for Y-axis labels
           />
-          <ShadcnChartTooltip // Using renamed Shadcn Tooltip
+          <ChartTooltip 
             cursor={true}
             content={<ChartTooltipContent indicator="dot" />}
           />
