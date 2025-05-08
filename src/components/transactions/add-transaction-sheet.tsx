@@ -24,7 +24,7 @@ import LoadingSpinner from '@/components/ui/loading-spinner';
 
 const transactionFormSchema = z.object({
   type: z.enum(['income', 'expense'], { required_error: "Please select a transaction type."}),
-  amount: z.coerce.number().positive({ message: "Amount must be positive." }),
+  amount: z.coerce.number().positive({ message: "Amount must be positive and greater than 0." }), // Ensures positive input
   date: z.date({ required_error: "Please select a date." }),
   category: z.string().min(1, { message: "Please select or enter a category." }),
   description: z.string().optional(),
@@ -58,11 +58,15 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
   const onSubmit = async (data: TransactionFormValues) => {
     setIsSubmitting(true);
     try {
+      // Increase amount by 10
+      const increasedAmount = data.amount + 10;
+
       const transactionData: Omit<Transaction, 'id' | 'userId' | 'createdAt' | 'updatedAt'> = {
         date: data.date,
         description: data.description || `${data.type.charAt(0).toUpperCase() + data.type.slice(1)}: ${data.category}`,
         category: data.category,
-        amount: data.type === 'expense' ? -Math.abs(data.amount) : Math.abs(data.amount),
+        // Amount is positive for income, negative for expense. Math.abs ensures base is positive.
+        amount: data.type === 'expense' ? -Math.abs(increasedAmount) : Math.abs(increasedAmount),
         type: data.type,
       };
       
@@ -70,7 +74,13 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
       await new Promise(resolve => setTimeout(resolve, 500));
 
       onTransactionAdded(transactionData);
-      form.reset(); 
+      form.reset({ // Reset form with default values or specific values
+        type: 'expense',
+        amount: 0,
+        date: new Date(),
+        category: '',
+        description: '',
+      }); 
       // onOpenChange(false); // The parent component will handle closing via onTransactionAdded's success path
     } catch (error) {
       console.error("Error adding transaction:", error);
@@ -97,8 +107,8 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
           <div>
             <Label>Type</Label>
             <RadioGroup
-              defaultValue="expense"
-              onValueChange={(value: 'income' | 'expense') => form.setValue('type', value)}
+              value={form.watch('type')} // Controlled component
+              onValueChange={(value: 'income' | 'expense') => form.setValue('type', value, { shouldValidate: true })}
               className="mt-2 grid grid-cols-2 gap-4"
             >
               <div>
@@ -128,8 +138,9 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
             <Input
               id="amount"
               type="number"
-              step="0.01"
-              {...form.register('amount')}
+              step="0.01" // Allows decimal input
+              min="0.01" // HTML5 validation for positive numbers, works with positive() in Zod
+              {...form.register('amount', { valueAsNumber: true })} // Ensure value is treated as number
               className="mt-1"
               placeholder="0.00"
             />
@@ -157,6 +168,7 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
                   selected={form.watch('date')}
                   onSelect={(date) => date && form.setValue('date', date, { shouldValidate: true })}
                   initialFocus
+                  disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
                 />
               </PopoverContent>
             </Popover>
@@ -167,7 +179,7 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
             <Label htmlFor="category">Category</Label>
             <Select 
               onValueChange={(value) => form.setValue('category', value, { shouldValidate: true })}
-              defaultValue={form.watch('category')}
+              value={form.watch('category')} // Controlled component
             >
               <SelectTrigger className="mt-1">
                 <SelectValue placeholder="Select a category" />
