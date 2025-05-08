@@ -13,8 +13,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 25% 25%;
 
-    --primary: 207 75% 50%; /* Updated: Was 207 68% 53% (#2980b9) */
-    --primary-foreground: 210 40% 98%; /* Updated: Was 207 68% 97% (near white) */
+    --primary: 207 75% 50%; /* Calming Blue */
+    --primary-foreground: 210 40% 98%; /* Near White */
 
     --secondary: 220 15% 90%; /* Lighter Gray */
     --secondary-foreground: 220 25% 35%;
@@ -30,7 +30,7 @@
 
     --border: 220 15% 88%;
     --input: 220 15% 92%;
-    --ring: 207 75% 50%; /* Updated: Calming Blue for focus, matching new primary */
+    --ring: 207 75% 50%; /* Calming Blue for focus, matching primary */
 
     --radius: 0.5rem;
 
@@ -38,69 +38,71 @@
     --positive: 145 63% 49%; /* Green #2ecc71 */
     --positive-foreground: 0 0% 98%;
 
-    --chart-1: 207 75% 50%; /* Match new primary */
-    --chart-2: 145 63% 49%;
-    --chart-3: 25 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --chart-1: 207 75% 50%; /* Match primary */
+    --chart-2: 145 63% 49%; /* Positive Green */
+    --chart-3: 25 80% 55%;  /* Orange */
+    --chart-4: 280 65% 60%; /* Purple */
+    --chart-5: 340 75% 55%; /* Pink */
 
     --sidebar-background: 220 20% 92%; 
     --sidebar-foreground: 220 25% 25%;
-    --sidebar-primary: 207 75% 50%; /* Match new primary */
-    --sidebar-primary-foreground: 210 40% 98%; /* Match new primary-foreground */
+    --sidebar-primary: 207 75% 50%; /* Match primary */
+    --sidebar-primary-foreground: 210 40% 98%; /* Match primary-foreground */
     --sidebar-accent: 207 60% 85%; 
     --sidebar-accent-foreground: 207 60% 30%;
     --sidebar-border: 220 15% 85%;
-    --sidebar-ring: 207 75% 50%; /* Match new primary */
+    --sidebar-ring: 207 75% 50%; /* Match primary */
   }
 
   .dark {
-    --background: 220 25% 12%; /* Dark Blue/Gray */
-    --foreground: 220 15% 85%; /* Light Gray/Blue */
+    --background: 224 71% 4%; /* Very dark, almost black blue - e.g., #01060e */
+    --foreground: 210 40% 98%; /* Almost white - e.g., #f9fafb */
 
-    --card: 220 25% 18%;
-    --card-foreground: 220 15% 85%;
+    --card: 224 71% 9%; /* Dark blue, slightly lighter than bg - e.g., #0b111e */
+    --card-foreground: 210 40% 98%; /* e.g., #f9fafb */
 
-    --popover: 220 25% 18%;
-    --popover-foreground: 220 15% 85%;
+    --popover: 224 71% 9%; /* e.g., #0b111e */
+    --popover-foreground: 210 40% 98%; /* e.g., #f9fafb */
 
-    --primary: 207 70% 60%; /* Updated: Was 207 68% 63% (#54a0d6) */
-    --primary-foreground: 220 25% 15%; /* Kept: Dark text for light blue primary button */
+    --primary: 217 91% 60%; /* Vibrant Blue - e.g., #3b82f6 */
+    --primary-foreground: 210 40% 98%; /* White text on primary - e.g., #f9fafb */
 
-    --secondary: 220 25% 22%;
-    --secondary-foreground: 220 15% 85%;
+    --secondary: 215 28% 17%; /* Darker grayish blue - e.g., #202a3a */
+    --secondary-foreground: 210 40% 98%; /* e.g., #f9fafb */
 
-    --muted: 220 15% 30%;
-    --muted-foreground: 220 10% 55%;
+    --muted: 215 28% 17%; /* Same as secondary for subtle elements */
+    --muted-foreground: 215 20% 65%; /* Lighter gray for muted text - e.g., #94a3b8 */
 
-    --accent: 207 60% 45%;
-    --accent-foreground: 207 60% 90%;
+    --accent: 217 91% 60%; /* Same as primary, or a slightly lighter variant if needed */
+    --accent-foreground: 210 40% 98%; /* White text on accent */
 
-    --destructive: 9 70% 65%; /* Brighter Red */
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 72% 51%; /* Bright Red - e.g., #e53e3e */
+    --destructive-foreground: 210 40% 98%; /* e.g., #f9fafb */
 
-    --border: 220 15% 25%;
-    --input: 220 15% 28%;
-    --ring: 207 70% 60%; /* Updated: Matching new dark primary */
+    --border: 215 28% 17%; /* e.g., #202a3a */
+    --input: 215 28% 17%; /* e.g., #202a3a */
+    --ring: 217 91% 60%; /* e.g., #3b82f6 - same as primary for focus */
 
     /* Custom colors */
-    --positive: 145 58% 55%; 
-    --positive-foreground: 0 0% 98%;
+    --positive: 145 63% 42%; /* Green - slightly darker for dark mode */
+    --positive-foreground: 210 40% 98%; /* e.g., #f9fafb */
 
-    --chart-1: 207 70% 60%; /* Match new dark primary */
-    --chart-2: 145 55% 55%;
-    --chart-3: 30 70% 60%;
-    --chart-4: 280 60% 65%;
-    --chart-5: 340 70% 60%;
+    /* Chart colors need to be vibrant and distinguishable on dark background */
+    --chart-1: 217 91% 60%; /* Primary Blue */
+    --chart-2: 160 70% 50%; /* Teal */
+    --chart-3: 30 80% 55%;  /* Orange */
+    --chart-4: 280 75% 65%; /* Purple */
+    --chart-5: 340 80% 60%; /* Pink/Magenta */
 
-    --sidebar-background: 220 25% 15%;
-    --sidebar-foreground: 220 15% 85%;
-    --sidebar-primary: 207 70% 60%; /* Match new dark primary */
-    --sidebar-primary-foreground: 220 25% 15%; /* Match new dark primary-foreground */
-    --sidebar-accent: 207 60% 35%;
-    --sidebar-accent-foreground: 207 60% 88%;
-    --sidebar-border: 220 15% 22%;
-    --sidebar-ring: 207 70% 60%; /* Match new dark primary */
+    /* Sidebar colors for dark mode */
+    --sidebar-background: 224 71% 7%; /* Slightly darker variant of main bg - e.g., #060912 */
+    --sidebar-foreground: 210 40% 98%; /* e.g., #f9fafb */
+    --sidebar-primary: 217 91% 60%; /* e.g., #3b82f6 */
+    --sidebar-primary-foreground: 210 40% 98%; /* e.g., #f9fafb */
+    --sidebar-accent: 215 28% 22%; /* Darker accent for sidebar items - e.g., #2c3a4f */
+    --sidebar-accent-foreground: 210 40% 98%; /* e.g., #f9fafb */
+    --sidebar-border: 215 28% 15%; /* e.g., #1c2431 */
+    --sidebar-ring: 217 91% 60%; /* e.g., #3b82f6 */
   }
 }
 
