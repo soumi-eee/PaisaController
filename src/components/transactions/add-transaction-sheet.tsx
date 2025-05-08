@@ -132,7 +132,8 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
             <Input
               id="amount"
               type="number"
-              min="0.01" 
+              min="0.01"
+              step="0.01" 
               {...form.register('amount', { valueAsNumber: true })} 
               className="mt-1"
               placeholder="₹0.00"
