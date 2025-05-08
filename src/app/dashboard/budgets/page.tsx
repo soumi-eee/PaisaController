@@ -7,10 +7,10 @@ import { PieChart, PlusCircle, Target } from 'lucide-react';
 
 // Dummy data for budget items
 const dummyBudgets = [
-  { id: '1', name: 'Groceries', allocated: 400, spent: 250.75, remaining: 149.25 },
-  { id: '2', name: 'Dining Out', allocated: 150, spent: 165.50, remaining: -15.50 },
-  { id: '3', name: 'Entertainment', allocated: 100, spent: 75.00, remaining: 25.00 },
-  { id: '4', name: 'Transport', allocated: 80, spent: 80.00, remaining: 0.00 },
+  { id: '1', name: 'Groceries', allocated: 40000, spent: 25075, remaining: 14925 },
+  { id: '2', name: 'Dining Out', allocated: 15000, spent: 16550, remaining: -1550 },
+  { id: '3', name: 'Entertainment', allocated: 10000, spent: 7500, remaining: 2500 },
+  { id: '4', name: 'Transport', allocated: 8000, spent: 8000, remaining: 0 },
 ];
 
 export default function BudgetsPage() {
@@ -43,13 +43,13 @@ export default function BudgetsPage() {
               <div className="flex justify-between items-center">
                 <h3 className="font-medium">{budget.name}</h3>
                 <span className={`text-sm font-semibold ${budget.remaining < 0 ? 'text-destructive' : 'text-positive'}`}>
-                  {budget.remaining >= 0 ? `$${budget.remaining.toFixed(2)} left` : `$${Math.abs(budget.remaining).toFixed(2)} over`}
+                  {budget.remaining >= 0 ? `₹${budget.remaining.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} left` : `₹${Math.abs(budget.remaining).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} over`}
                 </span>
               </div>
               <Progress value={(budget.spent / budget.allocated) * 100} className="h-3" />
               <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Spent: ${budget.spent.toFixed(2)}</span>
-                <span>Allocated: ${budget.allocated.toFixed(2)}</span>
+                <span>Spent: ₹{budget.spent.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span>Allocated: ₹{budget.allocated.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
             </div>
           ))}

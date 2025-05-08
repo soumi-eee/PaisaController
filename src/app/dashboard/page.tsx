@@ -6,35 +6,35 @@ import type { Transaction } from '@/lib/types'; // Using the shared Transaction 
 
 // Dummy data for now - will be replaced with Firestore data
 const dummyTransactions: Transaction[] = [
-  { id: '1', userId: 'dummyUser', date: new Date(2024, 6, 15), category: 'Groceries', amount: -50.75, type: 'expense', description: 'Weekly shopping' },
-  { id: '2', userId: 'dummyUser', date: new Date(2024, 6, 14), category: 'Salary', amount: 2500, type: 'income', description: 'July Salary' },
-  { id: '3', userId: 'dummyUser', date: new Date(2024, 6, 13), category: 'Utilities', amount: -120.00, type: 'expense', description: 'Electricity Bill' },
-  { id: '4', userId: 'dummyUser', date: new Date(2024, 6, 12), category: 'Freelance', amount: 300, type: 'income', description: 'Project X' },
-  { id: '5', userId: 'dummyUser', date: new Date(2024, 6, 11), category: 'Entertainment', amount: -35.50, type: 'expense', description: 'Movie tickets' },
+  { id: '1', userId: 'dummyUser', date: new Date(2024, 6, 15), category: 'Groceries', amount: -5075, type: 'expense', description: 'Weekly shopping' },
+  { id: '2', userId: 'dummyUser', date: new Date(2024, 6, 14), category: 'Salary', amount: 250000, type: 'income', description: 'July Salary' },
+  { id: '3', userId: 'dummyUser', date: new Date(2024, 6, 13), category: 'Utilities', amount: -12000, type: 'expense', description: 'Electricity Bill' },
+  { id: '4', userId: 'dummyUser', date: new Date(2024, 6, 12), category: 'Freelance', amount: 30000, type: 'income', description: 'Project X' },
+  { id: '5', userId: 'dummyUser', date: new Date(2024, 6, 11), category: 'Entertainment', amount: -3550, type: 'expense', description: 'Movie tickets' },
 ];
 
 const dummyExpenseData = [
-  { name: 'Groceries', value: 50.75, fill: 'hsl(var(--chart-1))' },
-  { name: 'Utilities', value: 120.00, fill: 'hsl(var(--chart-2))' },
-  { name: 'Entertainment', value: 35.50, fill: 'hsl(var(--chart-3))' },
-  { name: 'Shopping', value: 89.99, fill: 'hsl(var(--chart-4))' },
-  { name: 'Rent', value: 1200.00, fill: 'hsl(var(--chart-5))' },
+  { name: 'Groceries', value: 5075, fill: 'hsl(var(--chart-1))' },
+  { name: 'Utilities', value: 12000, fill: 'hsl(var(--chart-2))' },
+  { name: 'Entertainment', value: 3550, fill: 'hsl(var(--chart-3))' },
+  { name: 'Shopping', value: 8999, fill: 'hsl(var(--chart-4))' },
+  { name: 'Rent', value: 120000, fill: 'hsl(var(--chart-5))' },
 ];
 
 const dummyMonthlyData = [
-  { month: 'Jan', income: 3000, expenses: 2000 },
-  { month: 'Feb', income: 3200, expenses: 2200 },
-  { month: 'Mar', income: 2800, expenses: 1900 },
-  { month: 'Apr', income: 3500, expenses: 2500 },
-  { month: 'May', income: 3300, expenses: 2300 },
-  { month: 'Jun', income: 3700, expenses: 2100 },
+  { month: 'Jan', income: 300000, expenses: 200000 },
+  { month: 'Feb', income: 320000, expenses: 220000 },
+  { month: 'Mar', income: 280000, expenses: 190000 },
+  { month: 'Apr', income: 350000, expenses: 250000 },
+  { month: 'May', income: 330000, expenses: 230000 },
+  { month: 'Jun', income: 370000, expenses: 210000 },
 ];
 
 export default function DashboardPage() {
   // These values would typically be calculated from Firestore data
-  const currentBalance = 5850.25;
-  const monthlyIncome = 3200.00;
-  const monthlyExpenses = -1850.50;
+  const currentBalance = 585025;
+  const monthlyIncome = 320000;
+  const monthlyExpenses = -185050;
 
   return (
     <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
@@ -42,7 +42,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Current Balance</CardDescription>
-            <CardTitle className="text-4xl">${currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
+            <CardTitle className="text-4xl">₹{currentBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">
@@ -53,7 +53,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Monthly Income</CardDescription>
-            <CardTitle className="text-4xl text-positive">${monthlyIncome.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
+            <CardTitle className="text-4xl text-positive">₹{monthlyIncome.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">
@@ -64,7 +64,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Monthly Expenses</CardDescription>
-            <CardTitle className="text-4xl text-destructive">${Math.abs(monthlyExpenses).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
+            <CardTitle className="text-4xl text-destructive">₹{Math.abs(monthlyExpenses).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">

@@ -1,11 +1,11 @@
 "use client"
 
-import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip, Legend } from "recharts"
+import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip, Legend as RechartsLegend } from "recharts"
 
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltip,
+  ChartTooltip as ShadcnChartTooltip, // Renamed to avoid conflict
   ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
@@ -54,13 +54,13 @@ export default function MonthlyTrendsBarChart({ data }: MonthlyTrendsBarChartPro
             tickFormatter={(value) => value.slice(0, 3)}
           />
           <YAxis
-            tickFormatter={(value) => value === 0 ? '0' : `$${value / 1000}k`}
+            tickFormatter={(value) => value === 0 ? '0' : `₹${(value / 1000).toLocaleString('en-IN')}k`}
             tickLine={false}
             axisLine={false}
             tickMargin={10}
             width={50}
           />
-          <ChartTooltip
+          <ShadcnChartTooltip // Using renamed Shadcn Tooltip
             cursor={true}
             content={<ChartTooltipContent indicator="dot" />}
           />
@@ -72,4 +72,3 @@ export default function MonthlyTrendsBarChart({ data }: MonthlyTrendsBarChartPro
     </ChartContainer>
   )
 }
-
