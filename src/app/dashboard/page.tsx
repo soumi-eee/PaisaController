@@ -14,11 +14,11 @@ const dummyTransactions: Transaction[] = [
 ];
 
 const dummyExpenseData = [
-  { name: 'Groceries', value: 400, fill: 'hsl(var(--chart-1))' },
-  { name: 'Utilities', value: 150, fill: 'hsl(var(--chart-2))' },
-  { name: 'Transport', value: 100, fill: 'hsl(var(--chart-3))' },
-  { name: 'Entertainment', value: 200, fill: 'hsl(var(--chart-4))' },
-  { name: 'Other', value: 50, fill: 'hsl(var(--chart-5))' },
+  { name: 'Groceries', value: 50.75, fill: 'hsl(var(--chart-1))' },
+  { name: 'Utilities', value: 120.00, fill: 'hsl(var(--chart-2))' },
+  { name: 'Entertainment', value: 35.50, fill: 'hsl(var(--chart-3))' },
+  { name: 'Shopping', value: 89.99, fill: 'hsl(var(--chart-4))' },
+  { name: 'Rent', value: 1200.00, fill: 'hsl(var(--chart-5))' },
 ];
 
 const dummyMonthlyData = [
