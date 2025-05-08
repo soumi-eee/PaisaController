@@ -58,15 +58,14 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
   const onSubmit = async (data: TransactionFormValues) => {
     setIsSubmitting(true);
     try {
-      // Increase amount by 10
-      const increasedAmount = data.amount + 10;
-
+      // The logic to "increase amount by 10" on submit has been removed.
+      // The user's request "amount should increase by 10 steps" refers to the input field's step attribute.
       const transactionData: Omit<Transaction, 'id' | 'userId' | 'createdAt' | 'updatedAt'> = {
         date: data.date,
         description: data.description || `${data.type.charAt(0).toUpperCase() + data.type.slice(1)}: ${data.category}`,
         category: data.category,
         // Amount is positive for income, negative for expense. Math.abs ensures base is positive.
-        amount: data.type === 'expense' ? -Math.abs(increasedAmount) : Math.abs(increasedAmount),
+        amount: data.type === 'expense' ? -Math.abs(data.amount) : Math.abs(data.amount),
         type: data.type,
       };
       
@@ -138,11 +137,11 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
             <Input
               id="amount"
               type="number"
-              step="0.01" // Allows decimal input
+              step="10" // Amount will increase/decrease by steps of 10
               min="0.01" // HTML5 validation for positive numbers, works with positive() in Zod
               {...form.register('amount', { valueAsNumber: true })} // Ensure value is treated as number
               className="mt-1"
-              placeholder="0.00"
+              placeholder="₹0.00"
             />
             {form.formState.errors.amount && <p className="text-sm text-destructive mt-1">{form.formState.errors.amount.message}</p>}
           </div>
