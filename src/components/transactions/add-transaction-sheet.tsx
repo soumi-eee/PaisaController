@@ -58,29 +58,24 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
   const onSubmit = async (data: TransactionFormValues) => {
     setIsSubmitting(true);
     try {
-      // The logic to "increase amount by 10" on submit has been removed.
-      // The user's request "amount should increase by 10 steps" refers to the input field's step attribute.
       const transactionData: Omit<Transaction, 'id' | 'userId' | 'createdAt' | 'updatedAt'> = {
         date: data.date,
         description: data.description || `${data.type.charAt(0).toUpperCase() + data.type.slice(1)}: ${data.category}`,
         category: data.category,
-        // Amount is positive for income, negative for expense. Math.abs ensures base is positive.
         amount: data.type === 'expense' ? -Math.abs(data.amount) : Math.abs(data.amount),
         type: data.type,
       };
       
-      // Simulate async operation (e.g., saving to Firestore)
       await new Promise(resolve => setTimeout(resolve, 500));
 
       onTransactionAdded(transactionData);
-      form.reset({ // Reset form with default values or specific values
+      form.reset({ 
         type: 'expense',
         amount: 0,
         date: new Date(),
         category: '',
         description: '',
       }); 
-      // onOpenChange(false); // The parent component will handle closing via onTransactionAdded's success path
     } catch (error) {
       console.error("Error adding transaction:", error);
       toast({
@@ -106,7 +101,7 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
           <div>
             <Label>Type</Label>
             <RadioGroup
-              value={form.watch('type')} // Controlled component
+              value={form.watch('type')} 
               onValueChange={(value: 'income' | 'expense') => form.setValue('type', value, { shouldValidate: true })}
               className="mt-2 grid grid-cols-2 gap-4"
             >
@@ -137,9 +132,8 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
             <Input
               id="amount"
               type="number"
-              step="10" // Amount will increase/decrease by steps of 10
-              min="0.01" // HTML5 validation for positive numbers, works with positive() in Zod
-              {...form.register('amount', { valueAsNumber: true })} // Ensure value is treated as number
+              min="0.01" 
+              {...form.register('amount', { valueAsNumber: true })} 
               className="mt-1"
               placeholder="₹0.00"
             />
@@ -178,7 +172,7 @@ export default function AddTransactionSheet({ isOpen, onOpenChange, onTransactio
             <Label htmlFor="category">Category</Label>
             <Select 
               onValueChange={(value) => form.setValue('category', value, { shouldValidate: true })}
-              value={form.watch('category')} // Controlled component
+              value={form.watch('category')} 
             >
               <SelectTrigger className="mt-1">
                 <SelectValue placeholder="Select a category" />
