@@ -17,28 +17,26 @@ interface RecentTransactionsListProps {
 
 export default function RecentTransactionsList({ transactions, onEdit, onDelete }: RecentTransactionsListProps) {
   if (!transactions || transactions.length === 0) {
-    return <p className="text-muted-foreground text-center py-8">No transactions yet. Start adding some!</p>;
+    return <p className="text-muted-foreground text-center py-8">No transactions yet. Start adding some or clear filters!</p>;
   }
 
-  const formatDate = (date: Date | any) => {
-    // Firebase Timestamps might come as objects with seconds and nanoseconds
-    if (date && typeof date.toDate === 'function') {
-      return format(date.toDate(), 'MMM dd, yyyy');
-    }
+  const ensureDate = (date: Date | any): Date => {
     if (date instanceof Date) {
-      return format(date, 'MMM dd, yyyy');
+      return date;
     }
-    return 'Invalid Date';
+    if (date && typeof date.toDate === 'function') {
+      return date.toDate();
+    }
+    // Fallback for invalid date, though ideally this shouldn't happen
+    return new Date(); 
+  };
+
+  const formatDate = (date: Date | any) => {
+    return format(ensureDate(date), 'MMM dd, yyyy');
   };
 
   const formatTime = (date: Date | any) => {
-    if (date && typeof date.toDate === 'function') {
-      return format(date.toDate(), 'p');
-    }
-    if (date instanceof Date) {
-      return format(date, 'p');
-    }
-    return '';
+     return format(ensureDate(date), 'p');
   };
 
 
@@ -50,7 +48,7 @@ export default function RecentTransactionsList({ transactions, onEdit, onDelete 
           <TableHead>Description / Category</TableHead>
           <TableHead className="hidden sm:table-cell text-center">Type</TableHead>
           <TableHead className="text-right w-[120px]">Amount</TableHead>
-          <TableHead className="text-right w-[80px]">Actions</TableHead>
+          {(onEdit || onDelete) && <TableHead className="text-right w-[80px]">Actions</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -84,28 +82,34 @@ export default function RecentTransactionsList({ transactions, onEdit, onDelete 
               )}>
               {transaction.type === 'income' ? '+' : '-'}₹{Math.abs(transaction.amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </TableCell>
-            <TableCell className="text-right">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label={`Actions for transaction ${transaction.id}`}>
-                    <MoreHorizontal className="h-4 w-4" />
-                    <span className="sr-only">Actions</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => onEdit && onEdit(transaction)} disabled={!onEdit}>
-                    <Edit className="mr-2 h-4 w-4" /> Edit
-                  </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    onClick={() => onDelete && transaction.id && onDelete(transaction.id)} 
-                    disabled={!onDelete || !transaction.id} 
-                    className="text-destructive focus:text-destructive focus:bg-destructive/10"
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </TableCell>
+            {(onEdit || onDelete) && (
+              <TableCell className="text-right">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={`Actions for transaction ${transaction.id}`}>
+                      <MoreHorizontal className="h-4 w-4" />
+                      <span className="sr-only">Actions</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {onEdit && (
+                      <DropdownMenuItem onClick={() => onEdit(transaction)} disabled={!onEdit}>
+                        <Edit className="mr-2 h-4 w-4" /> Edit
+                      </DropdownMenuItem>
+                    )}
+                    {onDelete && (
+                      <DropdownMenuItem 
+                        onClick={() => transaction.id && onDelete(transaction.id)} 
+                        disabled={!transaction.id} 
+                        className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>

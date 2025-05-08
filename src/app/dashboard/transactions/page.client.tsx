@@ -1,13 +1,32 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import RecentTransactionsList from '@/components/transactions/recent-transactions-list';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, ListFilter } from 'lucide-react';
+import { PlusCircle, ListFilter, CalendarIcon } from 'lucide-react';
 import type { Transaction } from '@/lib/types';
+import { DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from '@/lib/types';
 import AddTransactionSheet from '@/components/transactions/add-transaction-sheet';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from 'date-fns';
+import type { DateRange } from 'react-day-picker';
+import { cn } from '@/lib/utils';
 
 // Dummy data for now - will be replaced with Firestore data and pagination
 const dummyAllTransactions: Transaction[] = [
@@ -24,32 +43,102 @@ const dummyAllTransactions: Transaction[] = [
 export default function TransactionsPageClient() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const { toast } = useToast();
+  const [transactions, setTransactions] = useState<Transaction[]>(
+    dummyAllTransactions.sort((a,b) => (b.date as Date).getTime() - (a.date as Date).getTime())
+  );
 
-  // Dummy transactions for now
-  const [transactions, setTransactions] = useState<Transaction[]>(dummyAllTransactions);
+  // Filter states
+  const [isFilterPopoverOpen, setIsFilterPopoverOpen] = useState(false);
+  const [filterType, setFilterType] = useState<'all' | 'income' | 'expense'>('all');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [filterDateRange, setFilterDateRange] = useState<DateRange | undefined>(undefined);
+  
+  // Temporary states for popover before applying
+  const [tempFilterType, setTempFilterType] = useState<'all' | 'income' | 'expense'>('all');
+  const [tempFilterCategory, setTempFilterCategory] = useState<string>('all');
+  const [tempFilterDateRange, setTempFilterDateRange] = useState<DateRange | undefined>(undefined);
 
 
-  const handleAddTransaction = () => {
+  const uniqueCategories = useMemo(() => {
+    const allCategories = new Set<string>();
+    transactions.forEach(t => allCategories.add(t.category));
+    DEFAULT_EXPENSE_CATEGORIES.forEach(cat => allCategories.add(cat));
+    DEFAULT_INCOME_CATEGORIES.forEach(cat => allCategories.add(cat));
+    return ['all', ...Array.from(allCategories).sort()];
+  }, [transactions]);
+  
+  const resetTempFilters = () => {
+    setTempFilterType(filterType);
+    setTempFilterCategory(filterCategory);
+    setTempFilterDateRange(filterDateRange);
+  };
+  
+  const handleFilterPopoverOpenChange = (open: boolean) => {
+    setIsFilterPopoverOpen(open);
+    if (open) {
+      resetTempFilters();
+    }
+  };
+
+  const handleApplyFilters = () => {
+    setFilterType(tempFilterType);
+    setFilterCategory(tempFilterCategory);
+    setFilterDateRange(tempFilterDateRange);
+    setIsFilterPopoverOpen(false);
+  };
+
+  const handleClearFilters = () => {
+    setTempFilterType('all');
+    setTempFilterCategory('all');
+    setTempFilterDateRange(undefined);
+    
+    setFilterType('all');
+    setFilterCategory('all');
+    setFilterDateRange(undefined);
+    setIsFilterPopoverOpen(false);
+  };
+
+  const filteredTransactions = useMemo(() => {
+    return transactions.filter(transaction => {
+      const typeMatch = filterType === 'all' || transaction.type === filterType;
+      const categoryMatch = filterCategory === 'all' || transaction.category === filterCategory;
+      
+      let dateMatch = true;
+      const transactionDate = transaction.date instanceof Date ? transaction.date : transaction.date.toDate();
+
+      if (filterDateRange?.from && filterDateRange?.to) {
+        dateMatch = transactionDate >= filterDateRange.from && transactionDate <= filterDateRange.to;
+      } else if (filterDateRange?.from) {
+        dateMatch = transactionDate >= filterDateRange.from;
+      } else if (filterDateRange?.to) {
+        dateMatch = transactionDate <= filterDateRange.to;
+      }
+      
+      return typeMatch && categoryMatch && dateMatch;
+    });
+  }, [transactions, filterType, filterCategory, filterDateRange]);
+
+
+  const handleAddTransactionClick = () => {
     setIsSheetOpen(true);
   };
 
   const handleEditTransaction = (transaction: Transaction) => {
-    // Placeholder for edit functionality
-    // In a real app, you might open a similar sheet pre-filled with transaction data
     toast({ title: `Editing: ${transaction.description || transaction.category}`, description: "Edit functionality coming soon."});
-    console.log("Edit transaction:", transaction);
   };
 
   const handleDeleteTransaction = (transactionId: string) => {
-    // Placeholder for delete functionality
-    // In a real app, confirm deletion and then remove from Firestore & local state
     if (confirm("Are you sure you want to delete this transaction?")) {
       setTransactions(prev => prev.filter(t => t.id !== transactionId));
       toast({ title: "Transaction Deleted", description: "The transaction has been removed."});
-      console.log("Delete transaction ID:", transactionId);
     }
   };
 
+  const activeFilterCount = [
+    filterType !== 'all',
+    filterCategory !== 'all',
+    !!(filterDateRange?.from || filterDateRange?.to),
+  ].filter(Boolean).length;
 
   return (
     <div className="grid auto-rows-max items-start gap-4 md:gap-8">
@@ -59,10 +148,115 @@ export default function TransactionsPageClient() {
             <p className="text-muted-foreground">View and manage all your financial entries.</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" disabled> {/* Filter button still disabled for now */}
-            <ListFilter className="mr-2 h-4 w-4" /> Filter
-          </Button>
-          <Button onClick={handleAddTransaction}>
+          <Popover open={isFilterPopoverOpen} onOpenChange={handleFilterPopoverOpenChange}>
+            <PopoverTrigger asChild>
+              <Button variant="outline">
+                <ListFilter className="mr-2 h-4 w-4" />
+                Filter
+                {activeFilterCount > 0 && (
+                  <span className="ml-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80 z-50" align="end">
+              <div className="grid gap-4">
+                <div className="space-y-2">
+                  <h4 className="font-medium leading-none">Filters</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Adjust filters to refine your transaction view.
+                  </p>
+                </div>
+                <div className="grid gap-y-4">
+                  <div className="space-y-1">
+                    <Label>Type</Label>
+                    <RadioGroup
+                      value={tempFilterType}
+                      onValueChange={(value: 'all' | 'income' | 'expense') => setTempFilterType(value)}
+                      className="grid grid-cols-3 gap-2"
+                    >
+                      {['all', 'income', 'expense'].map(type => (
+                        <div key={type}>
+                          <RadioGroupItem value={type} id={`filter-type-${type}`} className="peer sr-only" />
+                          <Label
+                            htmlFor={`filter-type-${type}`}
+                            className="flex items-center justify-center rounded-md border-2 border-muted bg-popover px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary capitalize"
+                          >
+                            {type}
+                          </Label>
+                        </div>
+                      ))}
+                    </RadioGroup>
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <Label htmlFor="filter-category">Category</Label>
+                    <Select value={tempFilterCategory} onValueChange={setTempFilterCategory}>
+                      <SelectTrigger id="filter-category" className="w-full">
+                        <SelectValue placeholder="Select category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {uniqueCategories.map(category => (
+                          <SelectItem key={category} value={category} className="capitalize">
+                            {category}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1">
+                     <Label htmlFor="filter-date-range">Date Range</Label>
+                      <Popover> {/* Nested Popover for Calendar */}
+                        <PopoverTrigger asChild>
+                          <Button
+                            id="filter-date-range"
+                            variant={"outline"}
+                            className={cn(
+                              "w-full justify-start text-left font-normal",
+                              !tempFilterDateRange && "text-muted-foreground"
+                            )}
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {tempFilterDateRange?.from ? (
+                              tempFilterDateRange.to ? (
+                                <>
+                                  {format(tempFilterDateRange.from, "LLL dd, y")} -{" "}
+                                  {format(tempFilterDateRange.to, "LLL dd, y")}
+                                </>
+                              ) : (
+                                format(tempFilterDateRange.from, "LLL dd, y")
+                              )
+                            ) : (
+                              <span>Pick a date range</span>
+                            )}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            initialFocus
+                            mode="range"
+                            defaultMonth={tempFilterDateRange?.from}
+                            selected={tempFilterDateRange}
+                            onSelect={setTempFilterDateRange}
+                            numberOfMonths={2}
+                            disabled={(date) => date > new Date() || date < new Date("2000-01-01")}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                  </div>
+
+                </div>
+                <div className="flex justify-end gap-2 mt-2">
+                    <Button variant="ghost" onClick={handleClearFilters}>Clear</Button>
+                    <Button onClick={handleApplyFilters}>Apply</Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          <Button onClick={handleAddTransactionClick}>
             <PlusCircle className="mr-2 h-4 w-4" /> Add Transaction
           </Button>
         </div>
@@ -75,7 +269,7 @@ export default function TransactionsPageClient() {
         </CardHeader>
         <CardContent>
           <RecentTransactionsList 
-            transactions={transactions} // Use state variable
+            transactions={filteredTransactions} 
             onEdit={handleEditTransaction}
             onDelete={handleDeleteTransaction}
           />
@@ -86,31 +280,34 @@ export default function TransactionsPageClient() {
         isOpen={isSheetOpen}
         onOpenChange={setIsSheetOpen}
         onTransactionAdded={(newTransactionData) => {
-          // This is a client-side only update for the dummy data.
-          // In a real app, this would likely involve refetching from Firestore 
-          // or using Firestore's real-time updates.
           const newCompleteTransaction: Transaction = {
-            id: String(Date.now()), // Simple ID for dummy data
-            userId: 'dummyUser', // Placeholder userId
+            id: String(Date.now()), 
+            userId: 'dummyUser', 
             date: newTransactionData.date,
             description: newTransactionData.description,
             category: newTransactionData.category,
             amount: newTransactionData.amount,
             type: newTransactionData.type,
-            createdAt: new Date(), // Placeholder
-            updatedAt: new Date(), // Placeholder
+            createdAt: new Date(), 
+            updatedAt: new Date(), 
           };
-          setTransactions(prev => [newCompleteTransaction, ...prev]);
+          setTransactions(prev => 
+            [newCompleteTransaction, ...prev].sort((a,b) => {
+                const dateA = a.date instanceof Date ? a.date : a.date.toDate();
+                const dateB = b.date instanceof Date ? b.date : b.date.toDate();
+                return dateB.getTime() - dateA.getTime();
+            })
+          );
           toast({ title: "Transaction added successfully!"});
-          setIsSheetOpen(false); // Close sheet after adding
+          setIsSheetOpen(false); 
         }}
       />
 
-       {/* Placeholder for pagination */}
+      {/* Placeholder for pagination - to be implemented with actual data fetching */}
       <div className="flex justify-center mt-4">
-        <Button variant="outline" disabled>Previous</Button>
-        <span className="px-4 py-2 text-sm text-muted-foreground">Page 1 of {Math.ceil(transactions.length / 10)}</span>
-        <Button variant="outline" disabled>Next</Button>
+        <Button variant="outline" disabled={true}>Previous</Button>
+        <span className="px-4 py-2 text-sm text-muted-foreground">Page 1 of {filteredTransactions.length > 0 ? Math.ceil(filteredTransactions.length / 10) : 1}</span>
+        <Button variant="outline" disabled={true}>Next</Button>
       </div>
     </div>
   );
