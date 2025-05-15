@@ -55,19 +55,19 @@
   }
 
   .dark {
-    --background: 234 38% 10%;   /* #101223 - main page background */
+    --background: 233 30% 6%;   /* Very Dark Desaturated Blue (approx #080913) */
     --foreground: 210 30% 90%;   /* Lighter gray for text */
 
-    --card: 234 38% 10%;             /* #101223 - element background */
+    --card: 0 0% 0%;             /* Pure Black */
     --card-foreground: 210 30% 90%;
 
-    --popover: 234 38% 10%;          /* #101223 */
+    --popover: 0 0% 0%;          /* Pure Black */
     --popover-foreground: 210 30% 90%;
 
     --primary: 210 100% 60%;     /* Brighter, more vibrant blue */
     --primary-foreground: 225 20% 15%; /* Dark text on primary */
 
-    --secondary: 233 29% 15%;         /* #1B1E32 - for secondary elements, slightly lighter */
+    --secondary: 0 0% 3%;         /* Almost Black (approx #080808) - for secondary elements, slightly lighter than pure black */
     --secondary-foreground: 210 30% 85%;
 
     --muted: 225 10% 30%;         /* For less prominent text/elements */
@@ -79,8 +79,8 @@
     --destructive: 0 75% 60%;     /* A clear, bright red */
     --destructive-foreground: 0 0% 98%;
 
-    --border: 233 29% 15%;           /* #1B1E32 - slightly lighter border for elements */
-    --input: 234 38% 10%;             /* #101223 */
+    --border: 0 0% 7%;           /* Very Dark Gray (approx #121212) - for borders */
+    --input: 0 0% 0%;             /* Pure Black */
     --ring: 210 100% 60%;         /* Primary blue for focus rings */
 
     /* Custom colors */
@@ -95,13 +95,13 @@
     --chart-5: 340 85% 65%;  /* Energetic Pink/Magenta */
 
     /* Sidebar colors for dark mode */
-    --sidebar-background: 234 38% 10%;  /* #101223 */
+    --sidebar-background: 0 0% 0%;  /* Pure Black */
     --sidebar-foreground: 210 30% 90%;
     --sidebar-primary: 210 100% 60%;
     --sidebar-primary-foreground: 225 20% 15%;
     --sidebar-accent: 225 10% 28%;  /* Sidebar item hover/active background - #3F3D4A */
     --sidebar-accent-foreground: 210 30% 90%;
-    --sidebar-border: 233 29% 15%;      /* #1B1E32 - consistent with main border */
+    --sidebar-border: 0 0% 7%;      /* Very Dark Gray (approx #121212) */
     --sidebar-ring: 210 100% 60%;
   }
 }
@@ -125,4 +125,3 @@
 .text-positive-foreground {
   color: hsl(var(--positive-foreground));
 }
-
