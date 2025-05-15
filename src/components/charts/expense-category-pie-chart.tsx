@@ -2,14 +2,15 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip as RechartsTooltip } from "recharts" 
+import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell } from "recharts" 
 
 import {
   ChartConfig,
   ChartContainer,
+  ChartTooltip,
   ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
+  // ChartLegend, // Removed
+  // ChartLegendContent, // Removed
 } from "@/components/ui/chart"
 
 interface PieChartDataItem {
@@ -31,7 +32,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     data.reduce((acc, item) => {
       acc[item.name] = {
         label: item.name, 
-        color: item.fill, // Legend will use this solid base color
+        color: item.fill, // Legend would use this solid base color
       };
       return acc;
     }, {} as ChartConfig),
@@ -65,7 +66,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               </linearGradient>
             ))}
           </defs>
-          <RechartsTooltip
+          <ChartTooltip
             cursor={false}
             content={<ChartTooltipContent hideLabel nameKey="name" />} 
           />
@@ -114,12 +115,14 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               <Cell key={`cell-pie-${index}`} fill={`url(#gradient-pie-cell-${index})`} />
             ))}
           </Pie>
+           {/* 
            <ChartLegend
             content={<ChartLegendContent nameKey="name" className="text-xs" />} 
             verticalAlign="bottom"
             align="center"
             wrapperStyle={{paddingTop: '20px'}} 
-          />
+          /> 
+          */}
         </RechartsPieChart>
       </ResponsiveContainer>
     </ChartContainer>
