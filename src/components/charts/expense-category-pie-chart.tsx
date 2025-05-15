@@ -106,14 +106,14 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                     width={rectWidth}
                     height={rectHeight}
                     rx="3" 
-                    fill="hsl(var(--card))" 
+                    fill={payload.fill} // Use category color for box fill
                     stroke="hsl(var(--border))"
                     strokeWidth="1"
                   />
                   <text
                     x={x} 
                     y={y} 
-                    fill="hsl(var(--card-foreground))" 
+                    fill="hsl(var(--primary-foreground))" // Ensure text contrasts with box fill
                     textAnchor={textAnchor}
                     dominantBaseline={dominantBaseline || "middle"} 
                     className="text-[10px] sm:text-xs font-medium" 
