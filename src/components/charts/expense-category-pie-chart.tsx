@@ -16,7 +16,7 @@ import {
 interface PieChartDataItem {
   name: string;
   value: number;
-  fill: string;
+  fill: string; // This should be the base color, e.g., 'hsl(var(--chart-1))'
 }
 
 interface ExpenseCategoryPieChartProps {
@@ -32,7 +32,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     data.reduce((acc, item) => {
       acc[item.name] = {
         label: item.name, 
-        color: item.fill, 
+        color: item.fill, // Legend will use this solid base color
       };
       return acc;
     }, {} as ChartConfig),
@@ -54,6 +54,18 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     >
       <ResponsiveContainer width="100%" height="100%">
         <RechartsPieChart>
+          <defs>
+            {data.map((entry, index) => (
+              <linearGradient 
+                key={`gradient-def-pie-${index}`} 
+                id={`gradient-pie-cell-${index}`} 
+                x1="0%" y1="0%" x2="0%" y2="100%" // Vertical gradient
+              >
+                <stop offset="0%" stopColor={entry.fill} stopOpacity={1} />
+                <stop offset="100%" stopColor={entry.fill} stopOpacity={0.6} /> 
+              </linearGradient>
+            ))}
+          </defs>
           <ChartTooltip
             cursor={false}
             content={<ChartTooltipContent hideLabel nameKey="name" />} 
@@ -62,22 +74,22 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             data={data}
             dataKey="value"
             nameKey="name" 
-            innerRadius={0} // Changed from "50%" to 0 for a full pie chart
+            innerRadius={0} 
             outerRadius="80%"
-            strokeWidth={2}
+            strokeWidth={1} // Optional: add a slight stroke
+            stroke="hsl(var(--border))" // Optional: stroke color
             labelLine={false} 
             label={({
               cx,
               cy,
               midAngle,
-              innerRadius = 0, // innerRadius is now 0
+              innerRadius = 0, 
               outerRadius = 0,
               value, 
               index, 
               percent, 
             }) => {
               const RADIAN = Math.PI / 180;
-              // Position labels closer to the edge of the slice segment for better fit in a full pie
               const radius = outerRadius * 0.7; 
               const x = cx + radius * Math.cos(-midAngle * RADIAN);
               const y = cy + radius * Math.sin(-midAngle * RADIAN);
@@ -93,14 +105,14 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                   textAnchor="middle" 
                   dominantBaseline="central"
                 >
-                  {data[index].name.length > 8 ? `${displayPercent}%` : `${data[index].name}`}
-                  {data[index].name.length <= 8 && <tspan dy="1.2em" x={x}>{`${displayPercent}%`}</tspan>}
+                  {data[index].name.length > 10 ? `${displayPercent}%` : `${data[index].name}`}
+                  {data[index].name.length <= 10 && <tspan dy="1.2em" x={x}>{`${displayPercent}%`}</tspan>}
                 </text>
               );
             }}
           >
             {data.map((entry, index) => (
-              <Cell key={`cell-${entry.name}-${index}`} fill={entry.fill} />
+              <Cell key={`cell-pie-${index}`} fill={`url(#gradient-pie-cell-${index})`} />
             ))}
           </Pie>
            <ChartLegend
