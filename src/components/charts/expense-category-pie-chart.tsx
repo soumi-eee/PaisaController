@@ -7,8 +7,7 @@ import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip a
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltipContent, // Keep ChartTooltipContent
-  ChartTooltip // Keep ChartTooltip for consistency
+  ChartTooltipContent,
 } from "@/components/ui/chart"
 
 interface PieChartDataItem {
@@ -48,10 +47,10 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
   return (
     <ChartContainer
       config={dynamicChartConfig}
-      className="mx-auto w-full h-full" // Removed aspect-square and max-h
+      className="mx-auto w-full h-full"
     >
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsPieChart margin={{ top: 20, right: 30, bottom: 20, left: 30 }}> {/* Added margins for labels */}
+        <RechartsPieChart margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
           <defs>
             {data.map((entry, index) => (
               <linearGradient
@@ -64,7 +63,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               </linearGradient>
             ))}
           </defs>
-          <ChartTooltip
+          <RechartsTooltip
             cursor={false}
             content={<ChartTooltipContent hideLabel nameKey="name" />}
           />
@@ -72,28 +71,65 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             data={data}
             dataKey="value"
             nameKey="name"
-            innerRadius={0}
-            outerRadius="70%" // Reduced to make space for labels
+            innerRadius={0} 
+            outerRadius="70%"
             strokeWidth={1}
             stroke="hsl(var(--border))"
             labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
-            label={({ name, percent, x, y, textAnchor, dominantBaseline, payload }) => {
+            label={({ name, percent, x, y, textAnchor, dominantBaseline: _dominantBaseline, ...props }) => {
               const displayPercent = (percent * 100).toFixed(0);
               // Don't render label for very small slices to avoid clutter
               if (parseFloat(displayPercent) < 5) {
                 return null;
               }
+
+              const labelText = `${name} (${displayPercent}%)`;
+              const fontSize = 10; // Corresponds to text-[10px]
+              const padding = 4;
+              
+              // Estimate text width (adjust charWidth as needed for Poppins font)
+              const charWidthEstimate = 6; // Average width of a character in pixels
+              const estimatedTextWidth = labelText.length * charWidthEstimate;
+              
+              const rectWidth = estimatedTextWidth + 2 * padding;
+              const rectHeight = fontSize + 2 * padding;
+              
+              let rectX = x;
+              // Adjust rectX based on textAnchor so text is inside the rect
+              if (textAnchor === 'start') {
+                rectX = x - padding;
+              } else if (textAnchor === 'end') {
+                rectX = x - estimatedTextWidth - padding;
+              } else { // middle
+                rectX = x - estimatedTextWidth / 2 - padding;
+              }
+              
+              // Assuming y is the vertical center of the text due to dominantBaseline="middle"
+              const rectY = y - rectHeight / 2;
+
               return (
-                <text
-                  x={x}
-                  y={y}
-                  fill="hsl(var(--foreground))" // Use a consistent readable color
-                  textAnchor={textAnchor}
-                  dominantBaseline={dominantBaseline}
-                  className="text-[10px] sm:text-xs font-medium"
-                >
-                  {`${name} (${displayPercent}%)`}
-                </text>
+                <g>
+                  <rect
+                    x={rectX}
+                    y={rectY}
+                    width={rectWidth}
+                    height={rectHeight}
+                    rx="3" // Rounded corners for the box
+                    fill="hsl(var(--card))"
+                    stroke="hsl(var(--border))"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={x}
+                    y={y}
+                    fill="hsl(var(--card-foreground))"
+                    textAnchor={textAnchor}
+                    dominantBaseline="middle" // Explicitly set for better y centering
+                    className="text-[10px] sm:text-xs font-medium"
+                  >
+                    {labelText}
+                  </text>
+                </g>
               );
             }}
           >
