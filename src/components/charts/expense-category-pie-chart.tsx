@@ -65,12 +65,12 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
             label={({ name, percent, x, y, textAnchor, payload, dominantBaseline }) => {
               const displayPercent = (percent * 100).toFixed(0);
-              if (parseFloat(displayPercent) < 5) { // Hide label for very small slices
+              if (parseFloat(displayPercent) < 5) { 
                 return null;
               }
             
               let displayName = name;
-              const maxNameLength = 10; 
+              const maxNameLength = 8; 
               if (name.length > maxNameLength) {
                 displayName = name.substring(0, maxNameLength - 2) + "..";
               }
@@ -105,14 +105,14 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                     width={rectWidth}
                     height={rectHeight}
                     rx="3" 
-                    fill={payload.fill} // Label box fill remains the solid category color
+                    fill="hsl(var(--card))" 
                     stroke="hsl(var(--border))"
                     strokeWidth="1"
                   />
                   <text
                     x={x} 
                     y={y} 
-                    fill="hsl(var(--primary-foreground))" 
+                    fill="hsl(var(--card-foreground))" 
                     textAnchor={textAnchor}
                     dominantBaseline={dominantBaseline || "middle"} 
                     className="text-[10px] sm:text-xs font-medium" 
@@ -126,9 +126,9 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             {data.map((entry, index) => (
               <Cell 
                 key={`cell-pie-${index}`} 
-                fill="transparent" // Make segment fill transparent
-                stroke={entry.fill} // Use category color for outline
-                strokeWidth={2}     // Set outline thickness
+                fill="transparent" 
+                stroke={entry.fill} 
+                strokeWidth={2}     
               />
             ))}
           </Pie>
