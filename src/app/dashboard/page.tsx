@@ -2,9 +2,9 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import RecentTransactionsList from '@/components/transactions/recent-transactions-list';
 import ExpenseCategoryPieChart from '@/components/charts/expense-category-pie-chart';
-import MonthlyTrendsLineChart from '@/components/charts/monthly-trends-line-chart'; // Changed from BarChart
-import type { Transaction } from '@/lib/types'; // Using the shared Transaction type
-import { Wallet, TrendingUp, TrendingDown, ListChecks, LineChart as LineChartIconLucide, PieChart as PieChartIcon } from 'lucide-react'; // Renamed LineChart to LineChartIconLucide to avoid conflict
+import MonthlyTrendsLineChart from '@/components/charts/monthly-trends-line-chart';
+import type { Transaction } from '@/lib/types'; 
+import { Wallet, TrendingUp, TrendingDown, ListChecks, LineChart as LineChartIconLucide, PieChart as PieChartIcon } from 'lucide-react';
 
 // Dummy data for now - will be replaced with Firestore data
 const dummyTransactions: Transaction[] = [
@@ -21,7 +21,7 @@ const dummyExpenseData = [
   { name: 'Entertainment', value: 13550, fill: 'hsl(var(--chart-3))' },
   { name: 'Shopping', value: 18999, fill: 'hsl(var(--chart-4))' },
   { name: 'Rent', value: 120000, fill: 'hsl(var(--chart-5))' },
-  { name: 'Transport', value: 15000, fill: 'hsl(var(--chart-1))'}, // Added to ensure some data
+  { name: 'Transport', value: 15000, fill: 'hsl(var(--chart-1))'},
   { name: 'Food', value: 25000, fill: 'hsl(var(--chart-2))' },
 ];
 
@@ -121,7 +121,7 @@ export default function DashboardPage() {
             </div>
             <PieChartIcon className="h-6 w-6 text-primary" />
           </CardHeader>
-          <CardContent className="flex justify-center"> {/* Centering pie chart */}
+          <CardContent className="flex justify-center">
             <ExpenseCategoryPieChart data={dummyExpenseData} />
           </CardContent>
         </Card>
@@ -132,7 +132,7 @@ export default function DashboardPage() {
           <CardDescription>Your latest financial activities.</CardDescription>
         </CardHeader>
         <CardContent>
-          <RecentTransactionsList transactions={dummyTransactions.slice(0, 5)} /> {/* Show only first 5 for dashboard */}
+          <RecentTransactionsList transactions={dummyTransactions.slice(0, 5)} />
         </CardContent>
       </Card>
     </div>
