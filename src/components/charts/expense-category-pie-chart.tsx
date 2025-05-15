@@ -72,11 +72,11 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             dataKey="value"
             nameKey="name"
             innerRadius={0} 
-            outerRadius="70%"
+            outerRadius="70%" // Adjusted for external labels
             strokeWidth={1}
             stroke="hsl(var(--border))"
             labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
-            label={({ name, percent, x, y, textAnchor, dominantBaseline: _dominantBaseline, ...props }) => {
+            label={({ name, percent, x, y, textAnchor, payload, dominantBaseline: _dominantBaseline, ...props }) => {
               const displayPercent = (percent * 100).toFixed(0);
               // Don't render label for very small slices to avoid clutter
               if (parseFloat(displayPercent) < 5) {
@@ -115,14 +115,14 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                     width={rectWidth}
                     height={rectHeight}
                     rx="3" // Rounded corners for the box
-                    fill="hsl(var(--card))"
+                    fill={payload.fill} // Use the slice color for the box background
                     stroke="hsl(var(--border))"
                     strokeWidth="1"
                   />
                   <text
                     x={x}
                     y={y}
-                    fill="hsl(var(--card-foreground))"
+                    fill="hsl(var(--card-foreground))" // Text color - kept as card-foreground for now
                     textAnchor={textAnchor}
                     dominantBaseline="middle" // Explicitly set for better y centering
                     className="text-[10px] sm:text-xs font-medium"
