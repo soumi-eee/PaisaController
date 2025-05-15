@@ -119,4 +119,3 @@ export default function RecentTransactionsList({ transactions, onEdit, onDelete 
     </Table>
   );
 }
-
