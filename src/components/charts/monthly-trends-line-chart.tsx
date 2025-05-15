@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Line, LineChart as RechartsLineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts"
+import { Area, AreaChart as RechartsAreaChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Line, Tooltip as RechartsTooltip } from "recharts" // Added Area, RechartsAreaChart, RechartsTooltip
 import {
   ChartConfig,
   ChartContainer,
@@ -44,10 +44,20 @@ export default function MonthlyTrendsLineChart({ data }: MonthlyTrendsLineChartP
   return (
     <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsLineChart 
+        <RechartsAreaChart // Changed from RechartsLineChart to RechartsAreaChart
           data={data} 
-          margin={{ top: 5, right: 20, left: 20, bottom: 5 }} // Adjusted margins for better label visibility
+          margin={{ top: 5, right: 20, left: 20, bottom: 5 }} 
         >
+          <defs>
+            <linearGradient id="gradientIncome" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="var(--color-income)" stopOpacity={0.8}/>
+              <stop offset="95%" stopColor="var(--color-income)" stopOpacity={0.1}/>
+            </linearGradient>
+            <linearGradient id="gradientExpenses" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="var(--color-expenses)" stopOpacity={0.8}/>
+              <stop offset="95%" stopColor="var(--color-expenses)" stopOpacity={0.1}/>
+            </linearGradient>
+          </defs>
           <CartesianGrid vertical={false} strokeDasharray="3 3" />
           <XAxis
             dataKey="month"
@@ -60,20 +70,22 @@ export default function MonthlyTrendsLineChart({ data }: MonthlyTrendsLineChartP
             tickFormatter={(value) => value === 0 ? '₹0' : `₹${(value / 1000).toLocaleString('en-IN')}k`}
             tickLine={false}
             axisLine={false}
-            tickMargin={5} // Reduced tickMargin for Y-axis to bring labels closer
-            width={80} // Ensure enough width for Y-axis labels
-            domain={['auto', 'auto']} // Let Recharts determine the domain automatically
+            tickMargin={5} 
+            width={80} 
+            domain={['auto', 'auto']} 
           />
           <ChartTooltip 
             cursor={true}
             content={<ChartTooltipContent indicator="dot" />}
           />
           <ChartLegend content={<ChartLegendContent />} />
-          <Line type="linear" dataKey="income" stroke="var(--color-income)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-          <Line type="linear" dataKey="expenses" stroke="var(--color-expenses)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-        </RechartsLineChart>
+          <Area type="linear" dataKey="income" stroke="var(--color-income)" fillOpacity={1} fill="url(#gradientIncome)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+          <Area type="linear" dataKey="expenses" stroke="var(--color-expenses)" fillOpacity={1} fill="url(#gradientExpenses)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+          {/* Original Line components can be kept if you want a distinct line over the area, or removed if the Area stroke is sufficient */}
+          {/* <Line type="linear" dataKey="income" stroke="var(--color-income)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} /> */}
+          {/* <Line type="linear" dataKey="expenses" stroke="var(--color-expenses)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} /> */}
+        </RechartsAreaChart>
       </ResponsiveContainer>
     </ChartContainer>
   )
 }
-
