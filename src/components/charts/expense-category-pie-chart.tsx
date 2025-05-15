@@ -30,7 +30,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     data.reduce((acc, item) => {
       acc[item.name] = {
         label: item.name,
-        color: item.fill,
+        color: item.fill, // Use the original fill for legend/tooltip if needed
       };
       return acc;
     }, {} as ChartConfig),
@@ -60,44 +60,50 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             data={data}
             dataKey="value"
             nameKey="name"
-            innerRadius={0} 
-            outerRadius="70%" 
+            innerRadius={0} // Makes it a full pie chart
+            outerRadius="70%" // Reduced to make space for external labels
             paddingAngle={2} // Added paddingAngle for gaps
             labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
             label={({ name, percent, x, y, textAnchor, payload, dominantBaseline }) => {
               const displayPercent = (percent * 100).toFixed(0);
-              if (parseFloat(displayPercent) < 5) { 
+              // Don't render label if percent is too small, to avoid clutter
+              if (parseFloat(displayPercent) < 5) {
                 return null;
               }
-            
+
               let displayName = name;
-              const maxNameLength = 8; 
+              const maxNameLength = 10; // Max length for category name in label
               if (name.length > maxNameLength) {
                 displayName = name.substring(0, maxNameLength - 2) + "..";
               }
-            
+
               const labelText = `${displayName} (${displayPercent}%)`;
               
-              const jsFontSizeForSizing = 12; 
-              const padding = 4; 
-            
+              // Estimate box size based on text length
+              // These are approximations and might need fine-tuning based on font and exact styling
+              const jsFontSizeForSizing = 12; // Corresponds to sm:text-xs
+              const padding = 4; // Padding around the text inside the box
+
+              // Avg char width multiplier can be adjusted for Poppins or specific character sets
               const avgCharWidthMultiplier = 0.62; 
               const estimatedTextContentWidth = labelText.length * (jsFontSizeForSizing * avgCharWidthMultiplier);
               
               const rectWidth = estimatedTextContentWidth + 2 * padding;
               const rectHeight = jsFontSizeForSizing + 2 * padding;
-            
+
+              // Calculate rectangle position based on text anchor point
               let calculatedRectX;
               if (textAnchor === 'start') {
                 calculatedRectX = x - padding;
               } else if (textAnchor === 'end') {
                 calculatedRectX = x - estimatedTextContentWidth - padding;
-              } else { // middle
+              } else { // middle (should ideally not happen with labelLine usually)
                 calculatedRectX = x - (estimatedTextContentWidth / 2) - padding;
               }
               
+              // Adjust y for vertical centering of the box around the text's y
               const calculatedRectY = y - rectHeight / 2; 
-            
+
               return (
                 <g>
                   <rect
@@ -105,18 +111,18 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                     y={calculatedRectY}
                     width={rectWidth}
                     height={rectHeight}
-                    rx="3" 
-                    fill={payload.fill} // Use category color for box fill
-                    stroke="hsl(var(--border))"
+                    rx="3" // Rounded corners for the box
+                    fill={payload.stroke} // Use the stroke color (category color) for box fill
+                    stroke="hsl(var(--border))" // Border for the box itself
                     strokeWidth="1"
                   />
                   <text
                     x={x} 
                     y={y} 
-                    fill="hsl(var(--primary-foreground))" // Ensure text contrasts with box fill
+                    fill="hsl(var(--primary-foreground))" // Text color, ensure contrast with box fill
                     textAnchor={textAnchor}
-                    dominantBaseline={dominantBaseline || "middle"} 
-                    className="text-[10px] sm:text-xs font-medium" 
+                    dominantBaseline={dominantBaseline || "middle"} // Ensure vertical alignment
+                    className="text-[10px] sm:text-xs font-medium" // Tailwind class for font size
                   >
                     {labelText}
                   </text>
@@ -125,11 +131,11 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             }}
           >
             {data.map((entry, index) => (
-              <Cell 
-                key={`cell-pie-${index}`} 
-                fill="transparent" 
-                stroke={entry.fill} 
-                strokeWidth={2}     
+              <Cell
+                key={`cell-pie-${index}`}
+                fill="transparent" // Makes the slice itself transparent
+                stroke={entry.fill} // Uses original data's fill for the stroke (outline)
+                strokeWidth={2}     // Make outline visible
               />
             ))}
           </Pie>
