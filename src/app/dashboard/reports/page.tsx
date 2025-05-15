@@ -1,6 +1,7 @@
+
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import ExpenseCategoryPieChart from '@/components/charts/expense-category-pie-chart';
-import MonthlyTrendsLineChart from '@/components/charts/monthly-trends-line-chart'; // Changed
+import MonthlyTrendsLineChart from '@/components/charts/monthly-trends-line-chart'; 
 import { FileText, TrendingUp, PieChart as PieChartIcon } from 'lucide-react';
 
 // Dummy data for reports page
@@ -41,7 +42,7 @@ export default function ReportsPage() {
             <CardTitle className="text-base font-medium">Monthly Income vs. Expenses</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
-          <CardContent className="pl-2">
+          <CardContent className="pl-2 h-[350px]">
             <MonthlyTrendsLineChart data={dummyMonthlyData} /> 
           </CardContent>
         </Card>
@@ -50,7 +51,7 @@ export default function ReportsPage() {
             <CardTitle className="text-base font-medium">Expense Breakdown</CardTitle>
             <PieChartIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
-          <CardContent className="flex justify-center">
+          <CardContent className="flex justify-center h-[350px]">
             <ExpenseCategoryPieChart data={dummyExpenseData} />
           </CardContent>
         </Card>

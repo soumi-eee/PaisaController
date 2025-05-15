@@ -109,7 +109,7 @@ export default function DashboardPage() {
             </div>
             <LineChartIconLucide className="h-6 w-6 text-primary" />
           </CardHeader>
-          <CardContent className="pl-2">
+          <CardContent className="pl-2 h-[350px]">
             <MonthlyTrendsLineChart data={dummyMonthlyData} />
           </CardContent>
         </Card>
@@ -121,7 +121,7 @@ export default function DashboardPage() {
             </div>
             <PieChartIcon className="h-6 w-6 text-primary" />
           </CardHeader>
-          <CardContent className="flex justify-center">
+          <CardContent className="flex justify-center h-[350px]">
             <ExpenseCategoryPieChart data={dummyExpenseData} />
           </CardContent>
         </Card>
