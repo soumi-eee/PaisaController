@@ -2,12 +2,12 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell } from "recharts" // Removed RechartsTooltip as ShadcnChartTooltip handles it
+import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell } from "recharts" 
 
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltip as ShadcnChartTooltip, // Using Shadcn's ChartTooltip
+  ChartTooltip, 
   ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
@@ -28,12 +28,11 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     return data.reduce((acc, curr) => acc + curr.value, 0)
   }, [data]);
 
-  // Create chartConfig dynamically from data for the legend and tooltips
   const dynamicChartConfig = React.useMemo(() =>
     data.reduce((acc, item) => {
       acc[item.name] = {
-        label: item.name, // Used by ChartLegendContent and ChartTooltipContent
-        color: item.fill, // Used by ChartLegendContent for icon color
+        label: item.name, 
+        color: item.fill, 
       };
       return acc;
     }, {} as ChartConfig),
@@ -50,53 +49,50 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
 
   return (
     <ChartContainer
-      config={dynamicChartConfig} // Pass the dynamic config
+      config={dynamicChartConfig} 
       className="mx-auto aspect-square max-h-[300px]"
     >
       <ResponsiveContainer width="100%" height="100%">
         <RechartsPieChart>
-          <ShadcnChartTooltip
+          <ChartTooltip
             cursor={false}
-            content={<ChartTooltipContent hideLabel nameKey="name" />} // nameKey refers to the 'name' property in your data items
+            content={<ChartTooltipContent hideLabel nameKey="name" />} 
           />
           <Pie
             data={data}
             dataKey="value"
-            nameKey="name" // Essential for legend and tooltip to identify slices
-            innerRadius="50%"
+            nameKey="name" 
+            innerRadius={0} // Changed from "50%" to 0 for a full pie chart
             outerRadius="80%"
             strokeWidth={2}
-            labelLine={false} // We are placing labels directly on slices
+            labelLine={false} 
             label={({
               cx,
               cy,
               midAngle,
-              innerRadius = 0,
+              innerRadius = 0, // innerRadius is now 0
               outerRadius = 0,
-              value, // direct value of the slice
-              index, // index in the data array
-              percent, // percent of the slice (0 to 1)
+              value, 
+              index, 
+              percent, 
             }) => {
               const RADIAN = Math.PI / 180;
-              // Position labels closer to the center of the slice segment for better fit
-              const radius = innerRadius + (outerRadius - innerRadius) * 0.6; 
+              // Position labels closer to the edge of the slice segment for better fit in a full pie
+              const radius = outerRadius * 0.7; 
               const x = cx + radius * Math.cos(-midAngle * RADIAN);
               const y = cy + radius * Math.sin(-midAngle * RADIAN);
               const displayPercent = (percent * 100).toFixed(0);
 
-              // Only show label if the slice is large enough (e.g., > 7%)
               if (parseFloat(displayPercent) < 8) return null;
 
               return (
                 <text
                   x={x}
                   y={y}
-                  className="fill-accent-foreground text-[10px] font-medium sm:text-xs" // Using accent-foreground for visibility
-                  textAnchor="middle" // Center the text
+                  className="fill-accent-foreground text-[10px] font-medium sm:text-xs" 
+                  textAnchor="middle" 
                   dominantBaseline="central"
                 >
-                  {/* Display category name if it fits, otherwise just percent. Consider abbreviating name. */}
-                  {/* For simplicity here, we just show name and percent. */}
                   {data[index].name.length > 8 ? `${displayPercent}%` : `${data[index].name}`}
                   {data[index].name.length <= 8 && <tspan dy="1.2em" x={x}>{`${displayPercent}%`}</tspan>}
                 </text>
@@ -108,10 +104,10 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             ))}
           </Pie>
            <ChartLegend
-            content={<ChartLegendContent nameKey="name" className="text-xs" />} // nameKey to match data property
+            content={<ChartLegendContent nameKey="name" className="text-xs" />} 
             verticalAlign="bottom"
             align="center"
-            wrapperStyle={{paddingTop: '20px'}} // Add some padding to avoid overlap if labels are long
+            wrapperStyle={{paddingTop: '20px'}} 
           />
         </RechartsPieChart>
       </ResponsiveContainer>
