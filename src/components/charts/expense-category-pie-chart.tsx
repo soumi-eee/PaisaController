@@ -2,18 +2,19 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip } from "recharts" // Added Tooltip
+import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip } from "recharts" 
 
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltipContent, // Kept for tooltip
+  ChartTooltip,
+  ChartTooltipContent,
 } from "@/components/ui/chart"
 
 interface PieChartDataItem {
   name: string;
   value: number;
-  fill: string; // This color will be used for fill (with opacity) and outline
+  fill: string; 
 }
 
 interface ExpenseCategoryPieChartProps {
@@ -57,7 +58,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             nameKey="name"
             innerRadius={0} 
             outerRadius="70%"
-            paddingAngle={2}
+            paddingAngle={0} // Set to 0 to remove gaps
             labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
             label={({ name, percent, x, y, textAnchor, payload, dominantBaseline }) => {
               const displayPercent = (percent * 100).toFixed(0);
@@ -101,14 +102,14 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                     width={rectWidth}
                     height={rectHeight}
                     rx="3" 
-                    fill={payload.stroke} // Use the outline color for the box fill
+                    fill={payload.stroke} 
                     stroke="hsl(var(--border))" 
                     strokeWidth="1"
                   />
                   <text
                     x={x} 
                     y={y} 
-                    fill="#FFFFFF" // Solid white text
+                    fill="#FFFFFF" 
                     textAnchor={textAnchor}
                     dominantBaseline={dominantBaseline || "middle"} 
                     className="text-[10px] sm:text-xs font-medium" 
@@ -122,10 +123,10 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             {data.map((entry, index) => (
               <Cell
                 key={`cell-pie-${index}`}
-                fill={entry.fill}      // Fill with category color
-                fillOpacity={0.5}     // Set opacity to 50%
-                stroke={entry.fill}   // Keep the outline with the category color
-                strokeWidth={2}       // Make outline visible
+                fill={entry.fill}     
+                fillOpacity={0.5}     
+                stroke={entry.fill}  
+                strokeWidth={2}       
               />
             ))}
           </Pie>
@@ -134,4 +135,3 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     </ChartContainer>
   )
 }
-
