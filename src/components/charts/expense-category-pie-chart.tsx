@@ -2,15 +2,12 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell } from "recharts" 
+import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip } from "recharts" 
 
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltip,
   ChartTooltipContent,
-  // ChartLegend, // Removed
-  // ChartLegendContent, // Removed
 } from "@/components/ui/chart"
 
 interface PieChartDataItem {
@@ -32,7 +29,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     data.reduce((acc, item) => {
       acc[item.name] = {
         label: item.name, 
-        color: item.fill, // Legend would use this solid base color
+        color: item.fill, 
       };
       return acc;
     }, {} as ChartConfig),
@@ -66,7 +63,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               </linearGradient>
             ))}
           </defs>
-          <ChartTooltip
+          <Tooltip
             cursor={false}
             content={<ChartTooltipContent hideLabel nameKey="name" />} 
           />
@@ -85,8 +82,6 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               midAngle,
               innerRadius = 0, 
               outerRadius = 0,
-              value, 
-              index, 
               percent, 
             }) => {
               const RADIAN = Math.PI / 180;
@@ -105,8 +100,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                   textAnchor="middle" 
                   dominantBaseline="central"
                 >
-                  {data[index].name.length > 10 ? `${displayPercent}%` : `${data[index].name}`}
-                  {data[index].name.length <= 10 && <tspan dy="1.2em" x={x}>{`${displayPercent}%`}</tspan>}
+                  {`${displayPercent}%`}
                 </text>
               );
             }}
@@ -115,17 +109,8 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               <Cell key={`cell-pie-${index}`} fill={`url(#gradient-pie-cell-${index})`} />
             ))}
           </Pie>
-           {/* 
-           <ChartLegend
-            content={<ChartLegendContent nameKey="name" className="text-xs" />} 
-            verticalAlign="bottom"
-            align="center"
-            wrapperStyle={{paddingTop: '20px'}} 
-          /> 
-          */}
         </RechartsPieChart>
       </ResponsiveContainer>
     </ChartContainer>
   )
 }
-
