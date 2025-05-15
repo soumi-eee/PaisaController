@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -28,7 +29,7 @@ export default function RecentTransactionsList({ transactions, onEdit, onDelete 
       return date.toDate();
     }
     // Fallback for invalid date, though ideally this shouldn't happen
-    return new Date(); 
+    return new Date();
   };
 
   const formatDate = (date: Date | any) => {
@@ -65,11 +66,13 @@ export default function RecentTransactionsList({ transactions, onEdit, onDelete 
               {transaction.description && <div className="text-sm text-muted-foreground">{transaction.category}</div>}
             </TableCell>
             <TableCell className="hidden sm:table-cell text-center">
-              <Badge 
-                variant={transaction.type === 'income' ? 'default' : 'destructive'} 
+              <Badge
+                variant="outline"
                 className={cn(
-                  "capitalize",
-                  transaction.type === 'income' && 'bg-positive text-positive-foreground hover:bg-positive/90'
+                  "capitalize bg-transparent", // Common: transparent background, override variant's default bg
+                  transaction.type === 'income'
+                    ? 'border-positive text-positive hover:bg-positive hover:text-positive-foreground'
+                    : 'border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground'
                 )}
               >
                 {transaction.type === 'income' ? <PlusCircle className="mr-1 h-3.5 w-3.5" /> : <MinusCircle className="mr-1 h-3.5 w-3.5" />}
@@ -98,9 +101,9 @@ export default function RecentTransactionsList({ transactions, onEdit, onDelete 
                       </DropdownMenuItem>
                     )}
                     {onDelete && (
-                      <DropdownMenuItem 
-                        onClick={() => transaction.id && onDelete(transaction.id)} 
-                        disabled={!transaction.id} 
+                      <DropdownMenuItem
+                        onClick={() => transaction.id && onDelete(transaction.id)}
+                        disabled={!transaction.id}
                         className="text-destructive focus:text-destructive focus:bg-destructive/10"
                       >
                         <Trash2 className="mr-2 h-4 w-4" /> Delete
@@ -116,3 +119,4 @@ export default function RecentTransactionsList({ transactions, onEdit, onDelete 
     </Table>
   );
 }
+
