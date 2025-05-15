@@ -62,6 +62,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             nameKey="name"
             innerRadius={0} 
             outerRadius="70%" 
+            paddingAngle={2} // Added paddingAngle for gaps
             labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
             label={({ name, percent, x, y, textAnchor, payload, dominantBaseline }) => {
               const displayPercent = (percent * 100).toFixed(0);
