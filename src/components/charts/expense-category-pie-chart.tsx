@@ -62,8 +62,6 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             nameKey="name"
             innerRadius={0} 
             outerRadius="70%" 
-            strokeWidth={1}
-            stroke="hsl(var(--border))"
             labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
             label={({ name, percent, x, y, textAnchor, payload, dominantBaseline }) => {
               const displayPercent = (percent * 100).toFixed(0);
@@ -72,7 +70,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               }
             
               let displayName = name;
-              const maxNameLength = 12; 
+              const maxNameLength = 10; 
               if (name.length > maxNameLength) {
                 displayName = name.substring(0, maxNameLength - 2) + "..";
               }
@@ -107,7 +105,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                     width={rectWidth}
                     height={rectHeight}
                     rx="3" 
-                    fill={payload.fill} 
+                    fill={payload.fill} // Label box fill remains the solid category color
                     stroke="hsl(var(--border))"
                     strokeWidth="1"
                   />
@@ -126,7 +124,12 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             }}
           >
             {data.map((entry, index) => (
-              <Cell key={`cell-pie-${index}`} fill={entry.fill} />
+              <Cell 
+                key={`cell-pie-${index}`} 
+                fill="transparent" // Make segment fill transparent
+                stroke={entry.fill} // Use category color for outline
+                strokeWidth={2}     // Set outline thickness
+              />
             ))}
           </Pie>
         </RechartsPieChart>
@@ -134,3 +137,4 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     </ChartContainer>
   )
 }
+
