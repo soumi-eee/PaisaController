@@ -1,3 +1,4 @@
+
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import RecentTransactionsList from '@/components/transactions/recent-transactions-list';
 import ExpenseCategoryPieChart from '@/components/charts/expense-category-pie-chart';
@@ -20,6 +21,8 @@ const dummyExpenseData = [
   { name: 'Entertainment', value: 13550, fill: 'hsl(var(--chart-3))' },
   { name: 'Shopping', value: 18999, fill: 'hsl(var(--chart-4))' },
   { name: 'Rent', value: 120000, fill: 'hsl(var(--chart-5))' },
+  { name: 'Transport', value: 15000, fill: 'hsl(var(--chart-1))'}, // Added to ensure some data
+  { name: 'Food', value: 25000, fill: 'hsl(var(--chart-2))' },
 ];
 
 const dummyMonthlyData = [
@@ -101,7 +104,7 @@ export default function DashboardPage() {
         <Card className="lg:col-span-4">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <div>
-              <CardTitle>Monthly Trends</CardTitle>
+              <CardTitle>Monthly Spends</CardTitle>
               <CardDescription>Income vs. Expenses over the last 6 months.</CardDescription>
             </div>
             <LineChartIconLucide className="h-6 w-6 text-primary" />
