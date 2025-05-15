@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Coins } from 'lucide-react';
+import { IndianRupee } from 'lucide-react'; // Changed from Coins
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 items-center">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Coins className="h-6 w-6 text-primary" />
+            <IndianRupee className="h-6 w-6 text-primary" /> {/* Changed from Coins */}
             <span className="font-bold sm:inline-block">
               PaisaTrack
             </span>

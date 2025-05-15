@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   Home,
   Settings,
-  Coins,
+  IndianRupee, // Changed from Coins
   LogOut,
   Sun,
   Moon,
@@ -93,7 +93,7 @@ export default function Header() {
               onClick={() => setIsSheetOpen(false)}
               aria-label="PaisaTrack Home"
             >
-              <Coins className="h-6 w-6 transition-all group-hover:scale-110" />
+              <IndianRupee className="h-6 w-6 transition-all group-hover:scale-110" /> {/* Changed from Coins */}
               <span className="font-bold">PaisaTrack</span>
             </Link>
             {mainNavItems.map((item) => (

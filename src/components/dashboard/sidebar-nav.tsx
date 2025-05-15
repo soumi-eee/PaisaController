@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   Home,
   Settings,
-  Coins,
+  IndianRupee, // Changed from Coins
   CreditCard,
   BarChart3,
   PieChart
@@ -65,7 +65,7 @@ export default function SidebarNav() {
           className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
           aria-label="PaisaTrack Home"
         >
-          <Coins className="h-5 w-5 transition-all group-hover:scale-110" />
+          <IndianRupee className="h-5 w-5 transition-all group-hover:scale-110" /> {/* Changed from Coins */}
           <span className="sr-only">PaisaTrack</span>
         </Link>
         {mainNavItems.map((item) => (
