@@ -2,11 +2,12 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip as RechartsTooltip } from "recharts"
+import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell } from "recharts" // Removed RechartsTooltip as it's not used directly after legend removal
 
 import {
   ChartConfig,
   ChartContainer,
+  ChartTooltip, // Kept for potential future use or if RechartsPieChart needs it implicitly
   ChartTooltipContent,
 } from "@/components/ui/chart"
 
@@ -63,7 +64,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               </linearGradient>
             ))}
           </defs>
-          <RechartsTooltip
+          <ChartTooltip
             cursor={false}
             content={<ChartTooltipContent hideLabel nameKey="name" />}
           />
@@ -72,60 +73,69 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             dataKey="value"
             nameKey="name"
             innerRadius={0} 
-            outerRadius="70%" // Adjusted for external labels
+            outerRadius="70%" 
             strokeWidth={1}
             stroke="hsl(var(--border))"
             labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
-            label={({ name, percent, x, y, textAnchor, payload, dominantBaseline: _dominantBaseline, ...props }) => {
+            label={({ name, percent, x, y, textAnchor, payload, dominantBaseline }) => {
               const displayPercent = (percent * 100).toFixed(0);
-              // Don't render label for very small slices to avoid clutter
               if (parseFloat(displayPercent) < 5) {
                 return null;
               }
-
-              const labelText = `${name} (${displayPercent}%)`;
-              const fontSize = 10; // Corresponds to text-[10px]
-              const padding = 4;
+            
+              let displayName = name;
+              const maxNameLength = 12; // Max length for the category name part before truncation
+              if (name.length > maxNameLength) {
+                displayName = name.substring(0, maxNameLength - 2) + "..";
+              }
+            
+              const labelText = `${displayName} (${displayPercent}%)`;
               
-              // Estimate text width (adjust charWidth as needed for Poppins font)
-              const charWidthEstimate = 6; // Average width of a character in pixels
-              const estimatedTextWidth = labelText.length * charWidthEstimate;
+              // Assuming sm:text-xs (12px) is the target size for robust calculations.
+              const jsFontSizeForSizing = 12; 
+              const padding = 4; 
+            
+              // Average character width multiplier for Poppins font. This is an estimate.
+              // 0.62 is a heuristic. Adjust if text consistently overflows or has too much padding.
+              const avgCharWidthMultiplier = 0.62; 
+              const estimatedTextContentWidth = labelText.length * (jsFontSizeForSizing * avgCharWidthMultiplier);
               
-              const rectWidth = estimatedTextWidth + 2 * padding;
-              const rectHeight = fontSize + 2 * padding;
-              
-              let rectX = x;
-              // Adjust rectX based on textAnchor so text is inside the rect
+              const rectWidth = estimatedTextContentWidth + 2 * padding;
+              const rectHeight = jsFontSizeForSizing + 2 * padding;
+            
+              let calculatedRectX;
               if (textAnchor === 'start') {
-                rectX = x - padding;
+                // Text starts at x. Rect's left edge is 'padding' before x.
+                calculatedRectX = x - padding;
               } else if (textAnchor === 'end') {
-                rectX = x - estimatedTextWidth - padding;
+                // Text ends at x. Rect's left edge is 'estimatedTextContentWidth + padding' before x.
+                calculatedRectX = x - estimatedTextContentWidth - padding;
               } else { // middle
-                rectX = x - estimatedTextWidth / 2 - padding;
+                // Text is centered at x. Rect's left edge is 'half of estimatedTextContentWidth + padding' before x.
+                calculatedRectX = x - (estimatedTextContentWidth / 2) - padding;
               }
               
-              // Assuming y is the vertical center of the text due to dominantBaseline="middle"
-              const rectY = y - rectHeight / 2;
-
+              const calculatedRectY = y - rectHeight / 2; // Center rect vertically around y
+            
               return (
                 <g>
                   <rect
-                    x={rectX}
-                    y={rectY}
+                    x={calculatedRectX}
+                    y={calculatedRectY}
                     width={rectWidth}
                     height={rectHeight}
-                    rx="3" // Rounded corners for the box
+                    rx="3" // Rounded corners
                     fill={payload.fill} // Use the slice color for the box background
                     stroke="hsl(var(--border))"
                     strokeWidth="1"
                   />
                   <text
-                    x={x}
-                    y={y}
-                    fill="hsl(var(--card-foreground))" // Text color - kept as card-foreground for now
+                    x={x} // Recharts provides x for text based on textAnchor
+                    y={y} // Recharts provides y for text
+                    fill="hsl(var(--primary-foreground))" // Use a color that contrasts well with slice colors
                     textAnchor={textAnchor}
-                    dominantBaseline="middle" // Explicitly set for better y centering
-                    className="text-[10px] sm:text-xs font-medium"
+                    dominantBaseline={dominantBaseline || "middle"} // Ensure vertical centering
+                    className="text-[10px] sm:text-xs font-medium" // Tailwind classes for styling
                   >
                     {labelText}
                   </text>
@@ -142,4 +152,3 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     </ChartContainer>
   )
 }
-
