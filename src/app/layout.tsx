@@ -1,19 +1,17 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Poppins } from 'next/font/google'; // Changed from Geist to Poppins
 import './globals.css';
 import { AuthProvider } from '@/contexts/auth-context';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const poppins = Poppins({ // Changed from Geist Sans to Poppins
+  variable: '--font-poppins', // New font variable
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'], // Added common weights
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
+// Removed Geist Mono as Poppins will be the primary font
 
 export const metadata: Metadata = {
   title: 'PaisaTrack - Personal Finance Manager',
@@ -27,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${poppins.variable} antialiased`}> {/* Updated to use Poppins variable, removed mono */}
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

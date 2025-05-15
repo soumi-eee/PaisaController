@@ -55,54 +55,54 @@
   }
 
   .dark {
-    --background: 224 71% 4%; /* Very dark, almost black blue - e.g., #01060e */
-    --foreground: 210 40% 98%; /* Almost white - e.g., #f9fafb */
+    --background: 225 15% 12%; /* Darker, slightly desaturated blue-gray */
+    --foreground: 210 30% 90%; /* Lighter gray for text */
 
-    --card: 224 71% 9%; /* Dark blue, slightly lighter than bg - e.g., #0b111e */
-    --card-foreground: 210 40% 98%; /* e.g., #f9fafb */
+    --card: 225 15% 18%; /* Slightly lighter than background */
+    --card-foreground: 210 30% 90%;
 
-    --popover: 224 71% 9%; /* e.g., #0b111e */
-    --popover-foreground: 210 40% 98%; /* e.g., #f9fafb */
+    --popover: 225 15% 18%;
+    --popover-foreground: 210 30% 90%;
 
-    --primary: 217 91% 60%; /* Vibrant Blue - e.g., #3b82f6 */
-    --primary-foreground: 210 40% 98%; /* White text on primary - e.g., #f9fafb */
+    --primary: 210 100% 60%; /* Brighter, more vibrant blue */
+    --primary-foreground: 225 20% 15%; /* Dark text on primary */
 
-    --secondary: 215 28% 17%; /* Darker grayish blue - e.g., #202a3a */
-    --secondary-foreground: 210 40% 98%; /* e.g., #f9fafb */
+    --secondary: 225 10% 25%; /* Darker grayish blue for secondary elements */
+    --secondary-foreground: 210 30% 85%;
 
-    --muted: 215 28% 17%; /* Same as secondary for subtle elements */
-    --muted-foreground: 215 20% 65%; /* Lighter gray for muted text - e.g., #94a3b8 */
+    --muted: 225 10% 30%; 
+    --muted-foreground: 210 20% 60%; /* Softer gray for muted text */
 
-    --accent: 217 91% 60%; /* Same as primary, or a slightly lighter variant if needed */
-    --accent-foreground: 210 40% 98%; /* White text on accent */
+    --accent: 210 90% 65%; /* A slightly lighter variant of primary or a contrasting accent */
+    --accent-foreground: 225 20% 10%;
 
-    --destructive: 0 72% 51%; /* Bright Red - e.g., #e53e3e */
-    --destructive-foreground: 210 40% 98%; /* e.g., #f9fafb */
+    --destructive: 0 75% 60%; /* A clear, bright red */
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 215 28% 17%; /* e.g., #202a3a */
-    --input: 215 28% 17%; /* e.g., #202a3a */
-    --ring: 217 91% 60%; /* e.g., #3b82f6 - same as primary for focus */
+    --border: 225 10% 22%; /* Subtle border color */
+    --input: 225 10% 22%;
+    --ring: 210 100% 60%; /* Primary blue for focus rings */
 
     /* Custom colors */
-    --positive: 145 63% 42%; /* Green - slightly darker for dark mode */
-    --positive-foreground: 210 40% 98%; /* e.g., #f9fafb */
+    --positive: 130 60% 55%; /* A clear, vibrant green */
+    --positive-foreground: 210 40% 98%;
 
     /* Chart colors need to be vibrant and distinguishable on dark background */
-    --chart-1: 217 91% 60%; /* Primary Blue */
-    --chart-2: 160 70% 50%; /* Teal */
-    --chart-3: 30 80% 55%;  /* Orange */
-    --chart-4: 280 75% 65%; /* Purple */
-    --chart-5: 340 80% 60%; /* Pink/Magenta */
+    --chart-1: 210 100% 60%; /* Primary Blue */
+    --chart-2: 130 60% 55%;  /* Positive Green */
+    --chart-3: 30 90% 60%;   /* Bright Orange */
+    --chart-4: 280 70% 65%;  /* Vivid Purple */
+    --chart-5: 340 85% 65%;  /* Energetic Pink/Magenta */
 
     /* Sidebar colors for dark mode */
-    --sidebar-background: 224 71% 7%; /* Slightly darker variant of main bg - e.g., #060912 */
-    --sidebar-foreground: 210 40% 98%; /* e.g., #f9fafb */
-    --sidebar-primary: 217 91% 60%; /* e.g., #3b82f6 */
-    --sidebar-primary-foreground: 210 40% 98%; /* e.g., #f9fafb */
-    --sidebar-accent: 215 28% 22%; /* Darker accent for sidebar items - e.g., #2c3a4f */
-    --sidebar-accent-foreground: 210 40% 98%; /* e.g., #f9fafb */
-    --sidebar-border: 215 28% 15%; /* e.g., #1c2431 */
-    --sidebar-ring: 217 91% 60%; /* e.g., #3b82f6 */
+    --sidebar-background: 225 15% 10%; /* Even darker for sidebar, distinct from main bg */
+    --sidebar-foreground: 210 30% 90%;
+    --sidebar-primary: 210 100% 60%; 
+    --sidebar-primary-foreground: 225 20% 15%;
+    --sidebar-accent: 225 10% 28%; 
+    --sidebar-accent-foreground: 210 30% 90%;
+    --sidebar-border: 225 10% 19%;
+    --sidebar-ring: 210 100% 60%;
   }
 }
 
@@ -111,7 +111,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-[var(--font-geist-sans)];
+    @apply bg-background text-foreground font-[var(--font-poppins)]; /* Changed to Poppins font variable */
   }
 }
 
