@@ -55,39 +55,39 @@
   }
 
   .dark {
-    --background: 225 15% 12%; /* Darker, slightly desaturated blue-gray */
-    --foreground: 210 30% 90%; /* Lighter gray for text */
+    --background: 233 18% 19%; /* #282A3A */
+    --foreground: 210 30% 90%; /* Lighter gray for text - unchanged */
 
-    --card: 225 15% 18%; /* Slightly lighter than background */
-    --card-foreground: 210 30% 90%;
+    --card: 234 38% 10%; /* #101223 */
+    --card-foreground: 210 30% 90%; /* unchanged */
 
-    --popover: 225 15% 18%;
-    --popover-foreground: 210 30% 90%;
+    --popover: 234 38% 10%; /* #101223 */
+    --popover-foreground: 210 30% 90%; /* unchanged */
 
-    --primary: 210 100% 60%; /* Brighter, more vibrant blue */
-    --primary-foreground: 225 20% 15%; /* Dark text on primary */
+    --primary: 210 100% 60%; /* Brighter, more vibrant blue - unchanged */
+    --primary-foreground: 225 20% 15%; /* Dark text on primary - unchanged */
 
-    --secondary: 225 10% 25%; /* Darker grayish blue for secondary elements */
-    --secondary-foreground: 210 30% 85%;
+    --secondary: 234 38% 10%; /* #101223 */
+    --secondary-foreground: 210 30% 85%; /* unchanged */
 
-    --muted: 225 10% 30%; 
-    --muted-foreground: 210 20% 60%; /* Softer gray for muted text */
+    --muted: 225 10% 30%; /* unchanged - for less prominent text/elements */
+    --muted-foreground: 210 20% 60%; /* Softer gray for muted text - unchanged */
 
-    --accent: 210 90% 65%; /* A slightly lighter variant of primary or a contrasting accent */
-    --accent-foreground: 225 20% 10%;
+    --accent: 210 90% 65%; /* A slightly lighter variant of primary or a contrasting accent - unchanged */
+    --accent-foreground: 225 20% 10%; /* unchanged */
 
-    --destructive: 0 75% 60%; /* A clear, bright red */
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 75% 60%; /* A clear, bright red - unchanged */
+    --destructive-foreground: 0 0% 98%; /* unchanged */
 
-    --border: 225 10% 22%; /* Subtle border color */
-    --input: 225 10% 22%;
-    --ring: 210 100% 60%; /* Primary blue for focus rings */
+    --border: 234 38% 15%; /* Subtle border, slightly lighter than element background */
+    --input: 234 38% 10%; /* #101223 */
+    --ring: 210 100% 60%; /* Primary blue for focus rings - unchanged */
 
     /* Custom colors */
-    --positive: 130 60% 55%; /* A clear, vibrant green */
-    --positive-foreground: 210 40% 98%;
+    --positive: 130 60% 55%; /* A clear, vibrant green - unchanged */
+    --positive-foreground: 210 40% 98%; /* unchanged */
 
-    /* Chart colors need to be vibrant and distinguishable on dark background */
+    /* Chart colors need to be vibrant and distinguishable on dark background - unchanged */
     --chart-1: 210 100% 60%; /* Primary Blue */
     --chart-2: 130 60% 55%;  /* Positive Green */
     --chart-3: 30 90% 60%;   /* Bright Orange */
@@ -95,14 +95,14 @@
     --chart-5: 340 85% 65%;  /* Energetic Pink/Magenta */
 
     /* Sidebar colors for dark mode */
-    --sidebar-background: 225 15% 10%; /* Even darker for sidebar, distinct from main bg */
-    --sidebar-foreground: 210 30% 90%;
-    --sidebar-primary: 210 100% 60%; 
-    --sidebar-primary-foreground: 225 20% 15%;
-    --sidebar-accent: 225 10% 28%; 
-    --sidebar-accent-foreground: 210 30% 90%;
-    --sidebar-border: 225 10% 19%;
-    --sidebar-ring: 210 100% 60%;
+    --sidebar-background: 234 38% 10%; /* #101223 */
+    --sidebar-foreground: 210 30% 90%; /* unchanged */
+    --sidebar-primary: 210 100% 60%;  /* unchanged */
+    --sidebar-primary-foreground: 225 20% 15%; /* unchanged */
+    --sidebar-accent: 225 10% 28%;  /* unchanged */
+    --sidebar-accent-foreground: 210 30% 90%; /* unchanged */
+    --sidebar-border: 234 38% 15%; /* Subtle border, slightly lighter than sidebar background */
+    --sidebar-ring: 210 100% 60%; /* unchanged */
   }
 }
 
