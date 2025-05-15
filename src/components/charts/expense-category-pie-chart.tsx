@@ -2,12 +2,11 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell } from "recharts" 
+import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip as RechartsTooltip } from "recharts" 
 
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltip, 
   ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
@@ -66,7 +65,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               </linearGradient>
             ))}
           </defs>
-          <ChartTooltip
+          <RechartsTooltip
             cursor={false}
             content={<ChartTooltipContent hideLabel nameKey="name" />} 
           />
@@ -76,8 +75,8 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             nameKey="name" 
             innerRadius={0} 
             outerRadius="80%"
-            strokeWidth={1} // Optional: add a slight stroke
-            stroke="hsl(var(--border))" // Optional: stroke color
+            strokeWidth={1} 
+            stroke="hsl(var(--border))" 
             labelLine={false} 
             label={({
               cx,
