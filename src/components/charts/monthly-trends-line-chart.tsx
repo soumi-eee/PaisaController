@@ -69,10 +69,11 @@ export default function MonthlyTrendsLineChart({ data }: MonthlyTrendsLineChartP
             content={<ChartTooltipContent indicator="dot" />}
           />
           <ChartLegend content={<ChartLegendContent />} />
-          <Line type="monotone" dataKey="income" stroke="var(--color-income)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-          <Line type="monotone" dataKey="expenses" stroke="var(--color-expenses)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+          <Line type="linear" dataKey="income" stroke="var(--color-income)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+          <Line type="linear" dataKey="expenses" stroke="var(--color-expenses)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
         </RechartsLineChart>
       </ResponsiveContainer>
     </ChartContainer>
   )
 }
+
