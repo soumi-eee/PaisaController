@@ -119,7 +119,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                   <text
                     x={x} 
                     y={y} 
-                    fill="hsl(var(--primary-foreground))" // Text color, ensure contrast with box fill
+                    fill="#FFFFFF" // Changed to solid white
                     textAnchor={textAnchor}
                     dominantBaseline={dominantBaseline || "middle"} // Ensure vertical alignment
                     className="text-[10px] sm:text-xs font-medium" // Tailwind class for font size
