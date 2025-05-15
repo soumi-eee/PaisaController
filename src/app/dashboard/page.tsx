@@ -1,9 +1,9 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import RecentTransactionsList from '@/components/transactions/recent-transactions-list';
 import ExpenseCategoryPieChart from '@/components/charts/expense-category-pie-chart';
-import MonthlyTrendsBarChart from '@/components/charts/monthly-trends-bar-chart';
+import MonthlyTrendsLineChart from '@/components/charts/monthly-trends-line-chart'; // Changed from BarChart
 import type { Transaction } from '@/lib/types'; // Using the shared Transaction type
-import { Wallet, TrendingUp, TrendingDown, ListChecks, LineChart, PieChart as PieChartIcon } from 'lucide-react';
+import { Wallet, TrendingUp, TrendingDown, ListChecks, LineChart as LineChartIconLucide, PieChart as PieChartIcon } from 'lucide-react'; // Renamed LineChart to LineChartIconLucide to avoid conflict
 
 // Dummy data for now - will be replaced with Firestore data
 const dummyTransactions: Transaction[] = [
@@ -15,10 +15,10 @@ const dummyTransactions: Transaction[] = [
 ];
 
 const dummyExpenseData = [
-  { name: 'Groceries', value: 5075, fill: 'hsl(var(--chart-1))' },
-  { name: 'Utilities', value: 12000, fill: 'hsl(var(--chart-2))' },
-  { name: 'Entertainment', value: 3550, fill: 'hsl(var(--chart-3))' },
-  { name: 'Shopping', value: 8999, fill: 'hsl(var(--chart-4))' },
+  { name: 'Groceries', value: 45075, fill: 'hsl(var(--chart-1))' },
+  { name: 'Utilities', value: 22000, fill: 'hsl(var(--chart-2))' },
+  { name: 'Entertainment', value: 13550, fill: 'hsl(var(--chart-3))' },
+  { name: 'Shopping', value: 18999, fill: 'hsl(var(--chart-4))' },
   { name: 'Rent', value: 120000, fill: 'hsl(var(--chart-5))' },
 ];
 
@@ -104,10 +104,10 @@ export default function DashboardPage() {
               <CardTitle>Monthly Trends</CardTitle>
               <CardDescription>Income vs. Expenses over the last 6 months.</CardDescription>
             </div>
-            <LineChart className="h-6 w-6 text-primary" />
+            <LineChartIconLucide className="h-6 w-6 text-primary" />
           </CardHeader>
           <CardContent className="pl-2">
-            <MonthlyTrendsBarChart data={dummyMonthlyData} />
+            <MonthlyTrendsLineChart data={dummyMonthlyData} />
           </CardContent>
         </Card>
         <Card className="lg:col-span-3">

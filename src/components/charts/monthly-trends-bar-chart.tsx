@@ -1,6 +1,7 @@
+
 "use client"
 
-import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip, Legend as RechartsLegend } from "recharts"
+import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts"
 
 import {
   ChartConfig,
@@ -46,7 +47,7 @@ export default function MonthlyTrendsBarChart({ data }: MonthlyTrendsBarChartPro
       <ResponsiveContainer width="100%" height="100%">
         <RechartsBarChart 
           data={data} 
-          margin={{ top: 5, right: 10, left: 15, bottom: 5 }} // Increased left margin
+          margin={{ top: 5, right: 20, left: 20, bottom: 5 }} // Adjusted margins
         >
           <CartesianGrid vertical={false} strokeDasharray="3 3" />
           <XAxis
@@ -57,11 +58,12 @@ export default function MonthlyTrendsBarChart({ data }: MonthlyTrendsBarChartPro
             tickFormatter={(value) => value.slice(0, 3)}
           />
           <YAxis
-            tickFormatter={(value) => value === 0 ? '0' : `₹${(value / 1000).toLocaleString('en-IN')}k`}
+            tickFormatter={(value) => value === 0 ? '₹0' : `₹${(value / 1000).toLocaleString('en-IN')}k`}
             tickLine={false}
             axisLine={false}
-            tickMargin={10}
-            width={70} // Increased width for Y-axis labels
+            tickMargin={5} // Reduced tickMargin
+            width={80} // Increased width for Y-axis labels
+            domain={['auto', 'auto']}
           />
           <ChartTooltip 
             cursor={true}

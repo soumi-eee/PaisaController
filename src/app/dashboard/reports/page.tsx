@@ -1,6 +1,6 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import ExpenseCategoryPieChart from '@/components/charts/expense-category-pie-chart';
-import MonthlyTrendsBarChart from '@/components/charts/monthly-trends-bar-chart';
+import MonthlyTrendsLineChart from '@/components/charts/monthly-trends-line-chart'; // Changed
 import { FileText, TrendingUp, PieChart as PieChartIcon } from 'lucide-react';
 
 // Dummy data for reports page
@@ -42,7 +42,7 @@ export default function ReportsPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent className="pl-2">
-            <MonthlyTrendsBarChart data={dummyMonthlyData} />
+            <MonthlyTrendsLineChart data={dummyMonthlyData} /> 
           </CardContent>
         </Card>
         <Card>
