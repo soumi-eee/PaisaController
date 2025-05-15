@@ -2,18 +2,19 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip } from "recharts" 
+import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip as RechartsTooltip } from "recharts"
 
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltipContent,
+  ChartTooltipContent, // Keep ChartTooltipContent
+  ChartTooltip // Keep ChartTooltip for consistency
 } from "@/components/ui/chart"
 
 interface PieChartDataItem {
   name: string;
   value: number;
-  fill: string; // This should be the base color, e.g., 'hsl(var(--chart-1))'
+  fill: string;
 }
 
 interface ExpenseCategoryPieChartProps {
@@ -28,8 +29,8 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
   const dynamicChartConfig = React.useMemo(() =>
     data.reduce((acc, item) => {
       acc[item.name] = {
-        label: item.name, 
-        color: item.fill, 
+        label: item.name,
+        color: item.fill,
       };
       return acc;
     }, {} as ChartConfig),
@@ -38,7 +39,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
 
   if (!data || data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-[300px] text-muted-foreground">
+      <div className="flex items-center justify-center h-full text-muted-foreground">
         No expense data to display.
       </div>
     );
@@ -46,61 +47,52 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
 
   return (
     <ChartContainer
-      config={dynamicChartConfig} 
-      className="mx-auto aspect-square max-h-[300px]"
+      config={dynamicChartConfig}
+      className="mx-auto w-full h-full" // Removed aspect-square and max-h
     >
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsPieChart>
+        <RechartsPieChart margin={{ top: 20, right: 30, bottom: 20, left: 30 }}> {/* Added margins for labels */}
           <defs>
             {data.map((entry, index) => (
-              <linearGradient 
-                key={`gradient-def-pie-${index}`} 
-                id={`gradient-pie-cell-${index}`} 
-                x1="0%" y1="0%" x2="0%" y2="100%" // Vertical gradient
+              <linearGradient
+                key={`gradient-def-pie-${index}`}
+                id={`gradient-pie-cell-${index}`}
+                x1="0%" y1="0%" x2="0%" y2="100%"
               >
                 <stop offset="0%" stopColor={entry.fill} stopOpacity={1} />
-                <stop offset="100%" stopColor={entry.fill} stopOpacity={0.6} /> 
+                <stop offset="100%" stopColor={entry.fill} stopOpacity={0.6} />
               </linearGradient>
             ))}
           </defs>
-          <Tooltip
+          <ChartTooltip
             cursor={false}
-            content={<ChartTooltipContent hideLabel nameKey="name" />} 
+            content={<ChartTooltipContent hideLabel nameKey="name" />}
           />
           <Pie
             data={data}
             dataKey="value"
-            nameKey="name" 
-            innerRadius={0} 
-            outerRadius="80%"
-            strokeWidth={1} 
-            stroke="hsl(var(--border))" 
-            labelLine={false} 
-            label={({
-              cx,
-              cy,
-              midAngle,
-              innerRadius = 0, 
-              outerRadius = 0,
-              percent, 
-            }) => {
-              const RADIAN = Math.PI / 180;
-              const radius = outerRadius * 0.7; 
-              const x = cx + radius * Math.cos(-midAngle * RADIAN);
-              const y = cy + radius * Math.sin(-midAngle * RADIAN);
+            nameKey="name"
+            innerRadius={0}
+            outerRadius="70%" // Reduced to make space for labels
+            strokeWidth={1}
+            stroke="hsl(var(--border))"
+            labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
+            label={({ name, percent, x, y, textAnchor, dominantBaseline, payload }) => {
               const displayPercent = (percent * 100).toFixed(0);
-
-              if (parseFloat(displayPercent) < 8) return null;
-
+              // Don't render label for very small slices to avoid clutter
+              if (parseFloat(displayPercent) < 5) {
+                return null;
+              }
               return (
                 <text
                   x={x}
                   y={y}
-                  className="fill-accent-foreground text-[10px] font-medium sm:text-xs" 
-                  textAnchor="middle" 
-                  dominantBaseline="central"
+                  fill="hsl(var(--foreground))" // Use a consistent readable color
+                  textAnchor={textAnchor}
+                  dominantBaseline={dominantBaseline}
+                  className="text-[10px] sm:text-xs font-medium"
                 >
-                  {`${displayPercent}%`}
+                  {`${name} (${displayPercent}%)`}
                 </text>
               );
             }}
@@ -114,3 +106,4 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     </ChartContainer>
   )
 }
+
