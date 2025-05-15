@@ -44,50 +44,50 @@
     --chart-4: 280 65% 60%; /* Purple */
     --chart-5: 340 75% 55%; /* Pink */
 
-    --sidebar-background: 220 20% 92%; 
+    --sidebar-background: 220 20% 92%;
     --sidebar-foreground: 220 25% 25%;
     --sidebar-primary: 207 75% 50%; /* Match primary */
     --sidebar-primary-foreground: 210 40% 98%; /* Match primary-foreground */
-    --sidebar-accent: 207 60% 85%; 
+    --sidebar-accent: 207 60% 85%;
     --sidebar-accent-foreground: 207 60% 30%;
     --sidebar-border: 220 15% 85%;
     --sidebar-ring: 207 75% 50%; /* Match primary */
   }
 
   .dark {
-    --background: 233 18% 19%; /* #282A3A */
-    --foreground: 210 30% 90%; /* Lighter gray for text - unchanged */
+    --background: 234 38% 10%;   /* #101223 - main page background */
+    --foreground: 210 30% 90%;   /* Lighter gray for text */
 
-    --card: 234 38% 10%; /* #101223 */
-    --card-foreground: 210 30% 90%; /* unchanged */
+    --card: 0 0% 0%;             /* Pure black - element background */
+    --card-foreground: 210 30% 90%; 
 
-    --popover: 234 38% 10%; /* #101223 */
-    --popover-foreground: 210 30% 90%; /* unchanged */
+    --popover: 0 0% 0%;          /* Pure black */
+    --popover-foreground: 210 30% 90%;
 
-    --primary: 210 100% 60%; /* Brighter, more vibrant blue - unchanged */
-    --primary-foreground: 225 20% 15%; /* Dark text on primary - unchanged */
+    --primary: 210 100% 60%;     /* Brighter, more vibrant blue */
+    --primary-foreground: 225 20% 15%; /* Dark text on primary */
 
-    --secondary: 234 38% 10%; /* #101223 */
-    --secondary-foreground: 210 30% 85%; /* unchanged */
+    --secondary: 0 0% 0%;         /* Pure black, for elements */
+    --secondary-foreground: 210 30% 85%; 
 
-    --muted: 225 10% 30%; /* unchanged - for less prominent text/elements */
-    --muted-foreground: 210 20% 60%; /* Softer gray for muted text - unchanged */
+    --muted: 225 10% 30%;         /* For less prominent text/elements */
+    --muted-foreground: 210 20% 60%; /* Softer gray for muted text */
 
-    --accent: 210 90% 65%; /* A slightly lighter variant of primary or a contrasting accent - unchanged */
-    --accent-foreground: 225 20% 10%; /* unchanged */
+    --accent: 210 90% 65%;        /* A slightly lighter variant of primary or a contrasting accent */
+    --accent-foreground: 225 20% 10%; 
 
-    --destructive: 0 75% 60%; /* A clear, bright red - unchanged */
-    --destructive-foreground: 0 0% 98%; /* unchanged */
+    --destructive: 0 75% 60%;     /* A clear, bright red */
+    --destructive-foreground: 0 0% 98%; 
 
-    --border: 234 38% 15%; /* Subtle border, slightly lighter than element background */
-    --input: 234 38% 10%; /* #101223 */
-    --ring: 210 100% 60%; /* Primary blue for focus rings - unchanged */
+    --border: 0 0% 10%;           /* Dark gray - for borders on pure black elements */
+    --input: 0 0% 0%;             /* Pure black */
+    --ring: 210 100% 60%;         /* Primary blue for focus rings */
 
     /* Custom colors */
-    --positive: 130 60% 55%; /* A clear, vibrant green - unchanged */
-    --positive-foreground: 210 40% 98%; /* unchanged */
+    --positive: 130 60% 55%;      /* A clear, vibrant green */
+    --positive-foreground: 210 40% 98%; 
 
-    /* Chart colors need to be vibrant and distinguishable on dark background - unchanged */
+    /* Chart colors need to be vibrant and distinguishable on dark background */
     --chart-1: 210 100% 60%; /* Primary Blue */
     --chart-2: 130 60% 55%;  /* Positive Green */
     --chart-3: 30 90% 60%;   /* Bright Orange */
@@ -95,14 +95,14 @@
     --chart-5: 340 85% 65%;  /* Energetic Pink/Magenta */
 
     /* Sidebar colors for dark mode */
-    --sidebar-background: 234 38% 10%; /* #101223 */
-    --sidebar-foreground: 210 30% 90%; /* unchanged */
-    --sidebar-primary: 210 100% 60%;  /* unchanged */
-    --sidebar-primary-foreground: 225 20% 15%; /* unchanged */
-    --sidebar-accent: 225 10% 28%;  /* unchanged */
-    --sidebar-accent-foreground: 210 30% 90%; /* unchanged */
-    --sidebar-border: 234 38% 15%; /* Subtle border, slightly lighter than sidebar background */
-    --sidebar-ring: 210 100% 60%; /* unchanged */
+    --sidebar-background: 0 0% 0%;  /* Pure black */
+    --sidebar-foreground: 210 30% 90%; 
+    --sidebar-primary: 210 100% 60%;  
+    --sidebar-primary-foreground: 225 20% 15%; 
+    --sidebar-accent: 225 10% 28%;  /* Sidebar item hover/active background */
+    --sidebar-accent-foreground: 210 30% 90%; 
+    --sidebar-border: 0 0% 10%;      /* Dark gray, consistent with main border */
+    --sidebar-ring: 210 100% 60%; 
   }
 }
 
