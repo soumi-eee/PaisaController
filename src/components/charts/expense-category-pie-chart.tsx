@@ -7,7 +7,7 @@ import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip a
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltipContent, // This is the component we pass the formatter to
+  ChartTooltipContent, 
 } from "@/components/ui/chart"
 
 interface PieChartDataItem {
@@ -46,17 +46,14 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
       className="mx-auto w-full h-full"
     >
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsPieChart margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
+        <RechartsPieChart margin={{ top: 20, right: 40, bottom: 20, left: 40 }}> {/* Adjusted margins */}
           <RechartsTooltip
             cursor={false}
             content={
               <ChartTooltipContent
-                hideLabel // Hides the overall tooltip title, which is fine for pie charts
-                nameKey="name" // Uses the 'name' property from your data for the label part
+                hideLabel 
+                nameKey="name" 
                 formatter={(value, name, item) => {
-                  // value: the numeric value of the slice (e.g., 45075)
-                  // name: the category name (e.g., "Groceries")
-                  // item: the Recharts payload entry for this slice. item.payload.fill has the original fill color.
                   return (
                     <div className="flex items-center w-full" key={name}>
                       <span
@@ -78,7 +75,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             dataKey="value"
             nameKey="name"
             innerRadius={0}
-            outerRadius="70%"
+            outerRadius="70%" 
             paddingAngle={0}
             labelLine={{ stroke: "hsl(var(--muted-foreground))" }}
             label={({ name, percent, x, y, textAnchor, payload, dominantBaseline }) => {
@@ -89,53 +86,51 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               }
 
               let displayName = name;
-              const maxNameLength = 8; // Adjusted for better fit
+              const maxNameLength = 7; // Adjusted for better fit with percentage
               if (name.length > maxNameLength) {
                 displayName = name.substring(0, maxNameLength - 2) + "..";
               }
 
               const labelText = `${displayName} (${displayPercent}%)`;
 
-              const jsFontSizeForSizing = 10; // Corresponds to text-[10px]
-              const padding = 4;
-              const avgCharWidthMultiplier = 0.65; // Adjusted for Poppins potentially
+              const jsFontSizeForSizing = 10; 
+              const padding = 5; // Increased padding
+              const avgCharWidthMultiplier = 0.65; 
               const estimatedTextContentWidth = labelText.length * (jsFontSizeForSizing * avgCharWidthMultiplier);
 
               const rectWidth = estimatedTextContentWidth + 2 * padding;
-              const rectHeight = jsFontSizeForSizing + 2 * padding + 2; // +2 for a bit more vertical room
+              const rectHeight = jsFontSizeForSizing + 2 * padding + 2; 
 
               let calculatedRectX;
               if (textAnchor === 'start') {
                 calculatedRectX = x - padding;
               } else if (textAnchor === 'end') {
                 calculatedRectX = x - estimatedTextContentWidth - padding;
-              } else { // approx 'middle'
+              } else { 
                 calculatedRectX = x - (estimatedTextContentWidth / 2) - padding;
               }
               
-              // Ensure payload.stroke is defined before using it
               const boxFillColor = payload && payload.stroke ? payload.stroke : "hsl(var(--card))";
-
 
               return (
                 <g>
                   <rect
                     x={calculatedRectX}
-                    y={y - rectHeight / 2} // Centered vertically
+                    y={y - rectHeight / 2} 
                     width={rectWidth}
                     height={rectHeight}
                     rx="3"
-                    fill={boxFillColor} 
+                    fill={boxFillColor}
                     stroke="hsl(var(--border))"
                     strokeWidth="1"
                   />
                   <text
                     x={x}
                     y={y}
-                    fill="#FFFFFF" // Solid white text color
+                    fill="#FFFFFF" 
                     textAnchor={textAnchor}
-                    dominantBaseline={dominantBaseline || "central"} // Ensure vertical centering
-                    className="text-[10px] font-medium" // Removed sm:text-xs for consistency
+                    dominantBaseline="middle" // Explicitly set for vertical centering
+                    className="text-[10px] font-medium" 
                   >
                     {labelText}
                   </text>
@@ -146,9 +141,9 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             {data.map((entry, index) => (
               <Cell
                 key={`cell-pie-${index}`}
-                fill={entry.fill} 
-                fillOpacity={0.5}
-                stroke={entry.fill} 
+                fill={entry.fill}
+                fillOpacity={0.5} // Keep 50% opacity for sector fill
+                stroke={entry.fill} // Outline uses the solid category color
                 strokeWidth={2}
               />
             ))}
@@ -158,4 +153,3 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     </ChartContainer>
   )
 }
-
