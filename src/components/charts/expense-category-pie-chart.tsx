@@ -7,7 +7,6 @@ import { Pie, PieChart as RechartsPieChart, ResponsiveContainer, Cell, Tooltip a
 import {
   ChartConfig,
   ChartContainer,
-  ChartTooltip, // Keep this for the main Tooltip wrapper
   ChartTooltipContent, // This is the component we pass the formatter to
 } from "@/components/ui/chart"
 
@@ -48,7 +47,7 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     >
       <ResponsiveContainer width="100%" height="100%">
         <RechartsPieChart margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
-          <ChartTooltip
+          <RechartsTooltip
             cursor={false}
             content={
               <ChartTooltipContent
@@ -57,16 +56,16 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                 formatter={(value, name, item) => {
                   // value: the numeric value of the slice (e.g., 45075)
                   // name: the category name (e.g., "Groceries")
-                  // item: the Recharts payload entry for this slice, item.color is the slice's color
+                  // item: the Recharts payload entry for this slice. item.payload.fill has the original fill color.
                   return (
                     <div className="flex items-center w-full" key={name}>
                       <span
-                        className="w-2.5 h-2.5 rounded-full mr-2 shrink-0"
-                        style={{ backgroundColor: item.color }}
+                        className="w-2.5 h-2.5 rounded-full mr-2 shrink-0 bg-[var(--indicator-color)]"
+                        style={{ "--indicator-color": item.payload.fill } as React.CSSProperties}
                       />
                       <span className="text-muted-foreground truncate">{name}</span>
                       <span className="font-mono font-medium text-foreground ml-3">
-                        {value.toLocaleString()}
+                        {typeof value === 'number' ? value.toLocaleString() : value}
                       </span>
                     </div>
                   );
@@ -90,41 +89,43 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
               }
 
               let displayName = name;
-              const maxNameLength = 10;
+              const maxNameLength = 8; // Adjusted for better fit
               if (name.length > maxNameLength) {
                 displayName = name.substring(0, maxNameLength - 2) + "..";
               }
 
               const labelText = `${displayName} (${displayPercent}%)`;
 
-              const jsFontSizeForSizing = 12;
+              const jsFontSizeForSizing = 10; // Corresponds to text-[10px]
               const padding = 4;
-              const avgCharWidthMultiplier = 0.62;
+              const avgCharWidthMultiplier = 0.65; // Adjusted for Poppins potentially
               const estimatedTextContentWidth = labelText.length * (jsFontSizeForSizing * avgCharWidthMultiplier);
 
               const rectWidth = estimatedTextContentWidth + 2 * padding;
-              const rectHeight = jsFontSizeForSizing + 2 * padding;
+              const rectHeight = jsFontSizeForSizing + 2 * padding + 2; // +2 for a bit more vertical room
 
               let calculatedRectX;
               if (textAnchor === 'start') {
                 calculatedRectX = x - padding;
               } else if (textAnchor === 'end') {
                 calculatedRectX = x - estimatedTextContentWidth - padding;
-              } else {
+              } else { // approx 'middle'
                 calculatedRectX = x - (estimatedTextContentWidth / 2) - padding;
               }
+              
+              // Ensure payload.stroke is defined before using it
+              const boxFillColor = payload && payload.stroke ? payload.stroke : "hsl(var(--card))";
 
-              const calculatedRectY = y - rectHeight / 2;
 
               return (
                 <g>
                   <rect
                     x={calculatedRectX}
-                    y={calculatedRectY}
+                    y={y - rectHeight / 2} // Centered vertically
                     width={rectWidth}
                     height={rectHeight}
                     rx="3"
-                    fill={payload.stroke} // Use payload.stroke which is entry.fill (category color)
+                    fill={boxFillColor} 
                     stroke="hsl(var(--border))"
                     strokeWidth="1"
                   />
@@ -133,8 +134,8 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
                     y={y}
                     fill="#FFFFFF" // Solid white text color
                     textAnchor={textAnchor}
-                    dominantBaseline={dominantBaseline || "middle"}
-                    className="text-[10px] sm:text-xs font-medium"
+                    dominantBaseline={dominantBaseline || "central"} // Ensure vertical centering
+                    className="text-[10px] font-medium" // Removed sm:text-xs for consistency
                   >
                     {labelText}
                   </text>
@@ -145,9 +146,9 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
             {data.map((entry, index) => (
               <Cell
                 key={`cell-pie-${index}`}
-                fill={entry.fill} // Use solid fill color
-                fillOpacity={0.5}  // With 50% opacity
-                stroke={entry.fill} // Outline with the solid category color
+                fill={entry.fill} 
+                fillOpacity={0.5}
+                stroke={entry.fill} 
                 strokeWidth={2}
               />
             ))}
@@ -157,3 +158,4 @@ export default function ExpenseCategoryPieChart({ data }: ExpenseCategoryPieChar
     </ChartContainer>
   )
 }
+
