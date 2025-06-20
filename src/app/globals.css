@@ -38,6 +38,9 @@
     --positive: 145 63% 49%; /* Green #2ecc71 */
     --positive-foreground: 0 0% 98%;
 
+    --orange-500-hsl: 30 90% 55%; /* Example for Tailwind orange-500, adjust if needed */
+
+
     --chart-1: 207 75% 50%; /* Match primary */
     --chart-2: 145 63% 49%; /* Positive Green */
     --chart-3: 25 80% 55%;  /* Orange */
@@ -86,6 +89,9 @@
     /* Custom colors */
     --positive: 130 60% 55%;      /* A clear, vibrant green */
     --positive-foreground: 210 40% 98%;
+    
+    --orange-500-hsl: 30 90% 55%; /* Example for Tailwind orange-500, adjust if needed for dark */
+
 
     /* Chart colors need to be vibrant and distinguishable on dark background */
     --chart-1: 210 100% 60%; /* Primary Blue */
@@ -124,4 +130,23 @@
 }
 .text-positive-foreground {
   color: hsl(var(--positive-foreground));
+}
+
+/* Custom utility for orange color used in budget status */
+.text-orange-500 {
+  color: hsl(var(--orange-500-hsl));
+}
+.bg-orange-500 {
+  background-color: hsl(var(--orange-500-hsl));
+}
+
+/* Custom class for progress bar color override */
+.progress-indicator-destructive {
+  background-color: hsl(var(--destructive)) !important;
+}
+.progress-indicator-orange {
+ background-color: hsl(var(--orange-500-hsl)) !important;
+}
+.progress-indicator-primary {
+  background-color: hsl(var(--primary)) !important;
 }

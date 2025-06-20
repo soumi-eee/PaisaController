@@ -47,12 +47,30 @@ export interface UserProfile {
 
 // Predefined categories (can be expanded or made user-configurable)
 export const DEFAULT_EXPENSE_CATEGORIES = [
-  "Groceries", "Utilities", "Rent/Mortgage", "Transportation", "Healthcare", 
-  "Entertainment", "Dining Out", "Shopping", "Education", "Travel", "Insurance", 
+  "Groceries", "Utilities", "Rent/Mortgage", "Transportation", "Healthcare",
+  "Entertainment", "Dining Out", "Shopping", "Education", "Travel", "Insurance",
   "Personal Care", "Gifts/Donations", "Home Maintenance", "Subscriptions", "Other"
 ];
 
 export const DEFAULT_INCOME_CATEGORIES = [
-  "Salary", "Freelance", "Investment", "Bonus", "Gift", "Rental Income", 
+  "Salary", "Freelance", "Investment", "Bonus", "Gift", "Rental Income",
   "Business Income", "Other"
+];
+
+// Budget Limits
+export interface CategoryBudget {
+  category: string;
+  limit: number; // Monthly limit
+}
+
+export const DUMMY_BUDGET_LIMITS: CategoryBudget[] = [
+  { category: "Groceries", limit: 20000 },
+  { category: "Dining Out", limit: 10000 },
+  { category: "Utilities", limit: 15000 },
+  { category: "Transport", limit: 8000 },
+  { category: "Entertainment", limit: 7500 },
+  { category: "Shopping", limit: 12000 },
+  { category: "Healthcare", limit: 5000 },
+  { category: "Education", limit: 10000 },
+  { category: "Other", limit: 5000 },
 ];
