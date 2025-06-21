@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -88,10 +89,12 @@ export default function TransactionsPageClient() {
   };
 
   const handleClearFilters = () => {
+    // Clear temp states
     setTempFilterType('all');
     setTempFilterCategory('all');
     setTempFilterDateRange(undefined);
     
+    // Clear applied filters
     setFilterType('all');
     setFilterCategory('all');
     setFilterDateRange(undefined);
@@ -104,14 +107,11 @@ export default function TransactionsPageClient() {
       const categoryMatch = filterCategory === 'all' || transaction.category === filterCategory;
       
       let dateMatch = true;
-      const transactionDate = transaction.date instanceof Date ? transaction.date : transaction.date.toDate();
-
-      if (filterDateRange?.from && filterDateRange?.to) {
-        dateMatch = transactionDate >= filterDateRange.from && transactionDate <= filterDateRange.to;
-      } else if (filterDateRange?.from) {
-        dateMatch = transactionDate >= filterDateRange.from;
-      } else if (filterDateRange?.to) {
-        dateMatch = transactionDate <= filterDateRange.to;
+      if (filterDateRange?.from) {
+          const transactionDate = transaction.date instanceof Date ? transaction.date : transaction.date.toDate();
+          const startDate = new Date(filterDateRange.from.setHours(0, 0, 0, 0));
+          const endDate = filterDateRange.to ? new Date(filterDateRange.to.setHours(23, 59, 59, 999)) : new Date(filterDateRange.from.setHours(23, 59, 59, 999));
+          dateMatch = transactionDate >= startDate && transactionDate <= endDate;
       }
       
       return typeMatch && categoryMatch && dateMatch;
@@ -137,7 +137,7 @@ export default function TransactionsPageClient() {
   const activeFilterCount = [
     filterType !== 'all',
     filterCategory !== 'all',
-    !!(filterDateRange?.from || filterDateRange?.to),
+    !!(filterDateRange?.from),
   ].filter(Boolean).length;
 
   return (

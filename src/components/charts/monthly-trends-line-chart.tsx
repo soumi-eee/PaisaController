@@ -51,11 +51,11 @@ export default function MonthlyTrendsLineChart({ data }: MonthlyTrendsLineChartP
           <defs>
             <linearGradient id="gradientIncome" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="var(--color-income)" stopOpacity={0.8}/>
-              <stop offset="95%" stopColor="var(--color-income)" stopOpacity={0.1}/>
+              <stop offset="95%" stopColor="var(--color-income)" stopOpacity={0}/>
             </linearGradient>
             <linearGradient id="gradientExpenses" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="var(--color-expenses)" stopOpacity={0.8}/>
-              <stop offset="95%" stopColor="var(--color-expenses)" stopOpacity={0.1}/>
+              <stop offset="95%" stopColor="var(--color-expenses)" stopOpacity={0}/>
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} strokeDasharray="3 3" />
@@ -79,11 +79,8 @@ export default function MonthlyTrendsLineChart({ data }: MonthlyTrendsLineChartP
             content={<ChartTooltipContent indicator="dot" />}
           />
           <ChartLegend content={<ChartLegendContent />} />
-          <Area type="linear" dataKey="income" stroke="var(--color-income)" fillOpacity={1} fill="url(#gradientIncome)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-          <Area type="linear" dataKey="expenses" stroke="var(--color-expenses)" fillOpacity={1} fill="url(#gradientExpenses)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
-          {/* Original Line components can be kept if you want a distinct line over the area, or removed if the Area stroke is sufficient */}
-          {/* <Line type="linear" dataKey="income" stroke="var(--color-income)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} /> */}
-          {/* <Line type="linear" dataKey="expenses" stroke="var(--color-expenses)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} /> */}
+          <Area type="monotone" dataKey="income" stroke="var(--color-income)" fillOpacity={1} fill="url(#gradientIncome)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+          <Area type="monotone" dataKey="expenses" stroke="var(--color-expenses)" fillOpacity={1} fill="url(#gradientExpenses)" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
         </RechartsAreaChart>
       </ResponsiveContainer>
     </ChartContainer>

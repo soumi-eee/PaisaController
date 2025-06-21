@@ -56,7 +56,7 @@ export default function CategorySpendingLineChart({ data, category }: CategorySp
               <stop
                 offset="95%"
                 stopColor="var(--color-value)"
-                stopOpacity={0.1}
+                stopOpacity={0}
               />
             </linearGradient>
           </defs>
