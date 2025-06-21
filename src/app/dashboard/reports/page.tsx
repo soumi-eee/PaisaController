@@ -2,7 +2,16 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import ExpenseCategoryPieChart from '@/components/charts/expense-category-pie-chart';
 import MonthlyTrendsLineChart from '@/components/charts/monthly-trends-line-chart'; 
-import { FileText, TrendingUp, PieChart as PieChartIcon } from 'lucide-react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { 
+  FileText, 
+  TrendingUp, 
+  PieChart as PieChartIcon, 
+  CalendarClock,
+  PiggyBank,
+  Landmark,
+  FileDown
+} from 'lucide-react';
 
 // Dummy data for reports page
 const dummyExpenseData = [
@@ -23,6 +32,34 @@ const dummyMonthlyData = [
   { month: 'Jun', income: 3700, expenses: 2100 },
   { month: 'Jul', income: 3100, expenses: 2400 },
   { month: 'Aug', income: 3400, expenses: 2000 },
+];
+
+const upcomingFeatures = [
+  {
+    title: "Yearly Summary & Comparison",
+    icon: CalendarClock,
+    description: "Get a year-over-year view of your finances. Compare income, expenses, and savings to track your long-term progress."
+  },
+  {
+    title: "Category Spending Trends",
+    icon: TrendingUp,
+    description: "Dive deep into individual categories. See how your spending on groceries, dining out, or shopping changes over time."
+  },
+  {
+    title: "Savings Rate & Goals",
+    icon: PiggyBank,
+    description: "Define savings goals and monitor your savings rate. We'll help you stay on track to reach your financial milestones."
+  },
+  {
+    title: "Net Worth Tracking",
+    icon: Landmark,
+    description: "Connect your assets and liabilities to get a complete picture of your net worth and see how it grows over time."
+  },
+  {
+    title: "Customizable Report Generation",
+    icon: FileDown,
+    description: "Generate and export custom PDF reports for specific date ranges, categories, or accounts for your personal records or sharing."
+  }
 ];
 
 export default function ReportsPage() {
@@ -60,16 +97,27 @@ export default function ReportsPage() {
       <Card>
         <CardHeader>
             <CardTitle>More Reports Coming Soon</CardTitle>
-            <CardDescription>We are working on adding more detailed reports, including:</CardDescription>
+            <CardDescription>We're constantly working on new features to give you deeper insights. Here's what's next:</CardDescription>
         </CardHeader>
         <CardContent>
-            <ul className="list-disc list-inside space-y-2 text-muted-foreground">
-                <li>Yearly summary and comparison</li>
-                <li>Category-specific spending trends over time</li>
-                <li>Savings rate analysis and goals</li>
-                <li>Net worth tracking and projections</li>
-                <li>Customizable report generation</li>
-            </ul>
+          <Accordion type="single" collapsible className="w-full">
+            {upcomingFeatures.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <AccordionItem value={`item-${index}`} key={index}>
+                  <AccordionTrigger className="text-base">
+                    <div className="flex items-center gap-3">
+                      <Icon className="h-5 w-5 text-primary" />
+                      {feature.title}
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pl-8 text-muted-foreground">
+                    {feature.description}
+                  </AccordionContent>
+                </AccordionItem>
+              )
+            })}
+          </Accordion>
         </CardContent>
       </Card>
     </div>
