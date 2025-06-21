@@ -1,78 +1,91 @@
 
+"use client";
+
+import { useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import ExpenseCategoryPieChart from '@/components/charts/expense-category-pie-chart';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import MonthlyTrendsLineChart from '@/components/charts/monthly-trends-line-chart'; 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import YearlySummaryBarChart from '@/components/charts/yearly-summary-bar-chart';
+import CategorySpendingLineChart from '@/components/charts/category-spending-line-chart';
 import { 
   FileText, 
   TrendingUp, 
-  PieChart as PieChartIcon, 
   CalendarClock,
   PiggyBank,
-  Landmark,
   FileDown
 } from 'lucide-react';
 
-// Dummy data for reports page
-const dummyExpenseData = [
-  { name: 'Groceries', value: 400, fill: 'hsl(var(--chart-1))' },
-  { name: 'Utilities', value: 150, fill: 'hsl(var(--chart-2))' },
-  { name: 'Transport', value: 100, fill: 'hsl(var(--chart-3))' },
-  { name: 'Entertainment', value: 200, fill: 'hsl(var(--chart-4))' },
-  { name: 'Health', value: 80, fill: 'hsl(var(--chart-5))' },
-  { name: 'Other', value: 50, fill: 'hsl(var(--chart-1))' }, // cycle colors
-];
-
 const dummyMonthlyData = [
-  { month: 'Jan', income: 3000, expenses: 2000 },
-  { month: 'Feb', income: 3200, expenses: 2200 },
-  { month: 'Mar', income: 2800, expenses: 1900 },
-  { month: 'Apr', income: 3500, expenses: 2500 },
-  { month: 'May', income: 3300, expenses: 2300 },
-  { month: 'Jun', income: 3700, expenses: 2100 },
-  { month: 'Jul', income: 3100, expenses: 2400 },
-  { month: 'Aug', income: 3400, expenses: 2000 },
+  { month: 'Jan', income: 300000, expenses: 200000 },
+  { month: 'Feb', income: 320000, expenses: 220000 },
+  { month: 'Mar', income: 280000, expenses: 190000 },
+  { month: 'Apr', income: 350000, expenses: 250000 },
+  { month: 'May', income: 330000, expenses: 230000 },
+  { month: 'Jun', income: 370000, expenses: 210000 },
+  { month: 'Jul', income: 410000, expenses: 240000 },
+  { month: 'Aug', income: 340000, expenses: 200000 },
 ];
 
-const upcomingFeatures = [
-  {
-    title: "Yearly Summary & Comparison",
-    icon: CalendarClock,
-    description: "Get a year-over-year view of your finances. Compare income, expenses, and savings to track your long-term progress."
-  },
-  {
-    title: "Category Spending Trends",
-    icon: TrendingUp,
-    description: "Dive deep into individual categories. See how your spending on groceries, dining out, or shopping changes over time."
-  },
-  {
-    title: "Savings Rate & Goals",
-    icon: PiggyBank,
-    description: "Define savings goals and monitor your savings rate. We'll help you stay on track to reach your financial milestones."
-  },
-  {
-    title: "Net Worth Tracking",
-    icon: Landmark,
-    description: "Connect your assets and liabilities to get a complete picture of your net worth and see how it grows over time."
-  },
-  {
-    title: "Customizable Report Generation",
-    icon: FileDown,
-    description: "Generate and export custom PDF reports for specific date ranges, categories, or accounts for your personal records or sharing."
-  }
+// New dummy data for yearly summary
+const dummyYearlyData = [
+  { year: '2023', income: 3800000, expenses: 2500000 },
+  { year: '2024', income: 4200000, expenses: 2900000 },
 ];
+
+// New dummy data for category spending trends
+const dummyCategoryTrends: { [key: string]: { month: string; value: number }[] } = {
+  'Groceries': [
+    { month: 'Jan', value: 35000 }, { month: 'Feb', value: 38000 }, { month: 'Mar', value: 32000 }, 
+    { month: 'Apr', value: 40000 }, { month: 'May', value: 37000 }, { month: 'Jun', value: 41000 }
+  ],
+  'Dining Out': [
+    { month: 'Jan', value: 12000 }, { month: 'Feb', value: 15000 }, { month: 'Mar', value: 18000 }, 
+    { month: 'Apr', value: 13000 }, { month: 'May', value: 16000 }, { month: 'Jun', value: 14000 }
+  ],
+  'Transport': [
+    { month: 'Jan', value: 8000 }, { month: 'Feb', value: 8500 }, { month: 'Mar', value: 7800 }, 
+    { month: 'Apr', value: 9000 }, { month: 'May', value: 8200 }, { month: 'Jun', value: 8800 }
+  ],
+   'Utilities': [
+    { month: 'Jan', value: 15000 }, { month: 'Feb', value: 16000 }, { month: 'Mar', value: 15500 }, 
+    { month: 'Apr', value: 17000 }, { month: 'May', value: 16500 }, { month: 'Jun', value: 18000 }
+  ],
+};
+
+const expenseCategories = Object.keys(dummyCategoryTrends);
 
 export default function ReportsPage() {
+  const [selectedCategory, setSelectedCategory] = useState(expenseCategories[0]);
+
+  const savingsRate = useMemo(() => {
+    const latestMonth = dummyMonthlyData[dummyMonthlyData.length - 1];
+    if (!latestMonth || latestMonth.income === 0) return 0;
+    const savings = latestMonth.income - latestMonth.expenses;
+    return (savings / latestMonth.income) * 100;
+  }, []);
+
+  const handlePrint = () => {
+    window.print();
+  };
+
   return (
     <div className="grid auto-rows-max items-start gap-4 md:gap-8">
-      <div className="flex items-center">
-        <FileText className="mr-2 h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-semibold">Financial Reports</h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <div className="flex items-center">
+            <FileText className="mr-2 h-6 w-6 text-primary" />
+            <h1 className="text-2xl font-semibold">Financial Reports</h1>
+        </div>
+        <Button onClick={handlePrint}>
+            <FileDown className="mr-2 h-4 w-4" />
+            Print / Save as PDF
+        </Button>
       </div>
-      <p className="text-muted-foreground">
+      <p className="text-muted-foreground print:hidden">
         Visualize your financial data to gain insights into your spending and income patterns.
       </p>
 
+      {/* Main Charts */}
       <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -83,43 +96,72 @@ export default function ReportsPage() {
             <MonthlyTrendsLineChart data={dummyMonthlyData} /> 
           </CardContent>
         </Card>
+        
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-base font-medium">Expense Breakdown</CardTitle>
-            <PieChartIcon className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-base font-medium">Yearly Financial Summary</CardTitle>
+            <CalendarClock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
-          <CardContent className="flex justify-center h-[350px]">
-            <ExpenseCategoryPieChart data={dummyExpenseData} />
+          <CardContent className="pl-2 h-[350px]">
+            <YearlySummaryBarChart data={dummyYearlyData} />
           </CardContent>
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-            <CardTitle>More Reports Coming Soon</CardTitle>
-            <CardDescription>We're constantly working on new features to give you deeper insights. Here's what's next:</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Accordion type="single" collapsible className="w-full">
-            {upcomingFeatures.map((feature, index) => {
-              const Icon = feature.icon;
-              return (
-                <AccordionItem value={`item-${index}`} key={index}>
-                  <AccordionTrigger className="text-base">
-                    <div className="flex items-center gap-3">
-                      <Icon className="h-5 w-5 text-primary" />
-                      {feature.title}
+      {/* Category and Savings Analysis */}
+      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <CardTitle className="text-base font-medium">Category Spending Trends</CardTitle>
+                <CardDescription className="text-sm">Track spending for a category over time.</CardDescription>
+              </div>
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-full sm:w-[180px] print:hidden">
+                  <SelectValue placeholder="Select Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {expenseCategories.map(cat => (
+                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardHeader>
+          <CardContent className="pl-2 h-[300px]">
+            <CategorySpendingLineChart 
+              data={dummyCategoryTrends[selectedCategory]} 
+              category={selectedCategory}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-base font-medium">Savings Analysis</CardTitle>
+                <PiggyBank className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent className="flex flex-col justify-center items-center h-[300px] gap-4">
+                <p className="text-muted-foreground">Latest Monthly Savings Rate</p>
+                <div className="relative h-32 w-32">
+                    <svg className="h-full w-full" viewBox="0 0 36 36">
+                        <path className="text-muted/20" stroke="currentColor" strokeWidth="3" fill="none"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path className="text-primary" stroke="currentColor" strokeWidth="3" strokeDasharray={`${savingsRate.toFixed(0)}, 100`} strokeLinecap="round" fill="none"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-3xl font-bold">{savingsRate.toFixed(0)}%</span>
                     </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pl-8 text-muted-foreground">
-                    {feature.description}
-                  </AccordionContent>
-                </AccordionItem>
-              )
-            })}
-          </Accordion>
-        </CardContent>
-      </Card>
+                </div>
+                 <p className="text-sm text-center text-muted-foreground max-w-xs">
+                    This is your savings rate for the last recorded month. Full goal tracking will be implemented soon.
+                </p>
+            </CardContent>
+        </Card>
+      </div>
+
     </div>
   );
 }
