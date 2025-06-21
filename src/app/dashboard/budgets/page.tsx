@@ -1,21 +1,107 @@
+
 "use client";
 
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { useMemo } from 'react';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { PieChart, PlusCircle, Target } from 'lucide-react';
+import { Target, Info, AlertTriangle } from 'lucide-react';
+import type { Transaction } from '@/lib/types';
+import { DUMMY_BUDGET_LIMITS } from '@/lib/types';
+import { startOfMonth, endOfMonth } from 'date-fns';
+import { cn } from '@/lib/utils';
 
-// Dummy data for budget items
-const dummyBudgets = [
-  { id: '1', name: 'Groceries', allocated: 40000, spent: 25075, remaining: 14925 },
-  { id: '2', name: 'Dining Out', allocated: 15000, spent: 16550, remaining: -1550 },
-  { id: '3', name: 'Entertainment', allocated: 10000, spent: 7500, remaining: 2500 },
-  { id: '4', name: 'Transport', allocated: 8000, spent: 8000, remaining: 0 },
+// Dummy transactions for the current month to simulate spending
+const dummyTransactions: Transaction[] = [
+  // Groceries
+  { id: 't1', userId: 'dummy', date: new Date(), category: 'Groceries', amount: -4500, type: 'expense', description: 'Weekly shop' },
+  { id: 't2', userId: 'dummy', date: new Date(), category: 'Groceries', amount: -3000, type: 'expense', description: 'Mid-week top up' },
+  // Dining Out
+  { id: 't3', userId: 'dummy', date: new Date(), category: 'Dining Out', amount: -2500, type: 'expense', description: 'Pizza night' },
+  { id: 't4', userId: 'dummy', date: new Date(), category: 'Dining Out', amount: -8000, type: 'expense', description: 'Fancy dinner' }, // Over budget
+  // Utilities
+  { id: 't5', userId: 'dummy', date: new Date(), category: 'Utilities', amount: -12000, type: 'expense', description: 'Electricity bill' }, // Nearing budget
+  // Transport
+  { id: 't6', userId: 'dummy', date: new Date(), category: 'Transport', amount: -8000, type: 'expense', description: 'Monthly metro pass' }, // At budget
+  // Entertainment
+  { id: 't7', userId: 'dummy', date: new Date(), category: 'Entertainment', amount: -1500, type: 'expense', description: 'Movie' },
+  // Shopping
+  { id: 't8', userId: 'dummy', date: new Date(), category: 'Shopping', amount: -5000, type: 'expense', description: 'New shirt' },
+  // Non-budgeted expense
+  { id: 't9', userId: 'dummy', date: new Date(), category: 'Gifts/Donations', amount: -1000, type: 'expense', description: 'Birthday gift' },
+  // Income (should be ignored in expense calculation)
+  { id: 't10', userId: 'dummy', date: new Date(), category: 'Salary', amount: 200000, type: 'income', description: 'Salary' },
 ];
 
+
 export default function BudgetsPage() {
-  const handleAddBudget = () => {
-    alert('Add new budget functionality (Coming Soon).');
+
+  const budgetStatus = useMemo(() => {
+    const now = new Date();
+    const monthStart = startOfMonth(now);
+    const monthEnd = endOfMonth(now);
+
+    // 1. Filter transactions for the current month and that are expenses
+    const monthlyExpenses = dummyTransactions.filter(t => {
+      const transactionDate = t.date instanceof Date ? t.date : t.date.toDate();
+      return t.type === 'expense' && transactionDate >= monthStart && transactionDate <= monthEnd;
+    });
+
+    // 2. Group expenses by category
+    const expensesByCategory = monthlyExpenses.reduce((acc, t) => {
+      const category = t.category;
+      if (!acc[category]) {
+        acc[category] = 0;
+      }
+      acc[category] += Math.abs(t.amount);
+      return acc;
+    }, {} as { [key: string]: number });
+
+    // 3. Map over predefined budgets and calculate status
+    return DUMMY_BUDGET_LIMITS.map(budget => {
+      const spent = expensesByCategory[budget.category] || 0;
+      const remaining = budget.limit - spent;
+      const percentage = budget.limit > 0 ? (spent / budget.limit) * 100 : 0;
+
+      let status: 'healthy' | 'nearing' | 'over' = 'healthy';
+      if (percentage > 100) {
+        status = 'over';
+      } else if (percentage >= 80) {
+        status = 'nearing';
+      }
+
+      return {
+        ...budget,
+        spent,
+        remaining,
+        percentage,
+        status,
+      };
+    });
+  }, []);
+
+  const totalBudgeted = useMemo(() => budgetStatus.reduce((sum, b) => sum + b.limit, 0), [budgetStatus]);
+  const totalSpent = useMemo(() => budgetStatus.reduce((sum, b) => sum + b.spent, 0), [budgetStatus]);
+  const overallPercentage = totalBudgeted > 0 ? (totalSpent / totalBudgeted) * 100 : 0;
+
+  const getStatusColor = (status: 'healthy' | 'nearing' | 'over') => {
+    switch (status) {
+      case 'over':
+        return 'text-destructive';
+      case 'nearing':
+        return 'text-orange-500';
+      default:
+        return 'text-positive';
+    }
+  };
+
+  const getProgressIndicatorStyle = (status: 'healthy' | 'nearing' | 'over'): React.CSSProperties => {
+    let colorVar = 'hsl(var(--primary))';
+    if (status === 'over') {
+        colorVar = 'hsl(var(--destructive))';
+    } else if (status === 'nearing') {
+        colorVar = 'hsl(var(--orange-500-hsl))';
+    }
+    return { backgroundColor: colorVar };
   };
 
   return (
@@ -23,44 +109,69 @@ export default function BudgetsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold flex items-center">
-            <Target className="mr-2 h-6 w-6 text-primary" /> Budgets
+            <Target className="mr-2 h-6 w-6 text-primary" /> Monthly Budgets
           </h1>
-          <p className="text-muted-foreground">Track your spending against your financial goals.</p>
+          <p className="text-muted-foreground">Track your spending against your financial goals for this month.</p>
         </div>
-        <Button onClick={handleAddBudget} disabled>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New Budget (Soon)
-        </Button>
       </div>
-
+      
       <Card>
         <CardHeader>
-          <CardTitle>Budget Overview</CardTitle>
-          <CardDescription>This feature is currently under development. Here's a preview of what's to come:</CardDescription>
+            <CardTitle>Overall Budget Health</CardTitle>
+            <CardDescription>A summary of your spending across all budget categories for the current month.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {dummyBudgets.map((budget) => (
-            <div key={budget.id} className="space-y-2 p-4 border rounded-lg shadow-sm">
-              <div className="flex justify-between items-center">
-                <h3 className="font-medium">{budget.name}</h3>
-                <span className={`text-sm font-semibold ${budget.remaining < 0 ? 'text-destructive' : 'text-positive'}`}>
-                  {budget.remaining >= 0 ? `₹${budget.remaining.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} left` : `₹${Math.abs(budget.remaining).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} over`}
-                </span>
-              </div>
-              <Progress value={(budget.spent / budget.allocated) * 100} className="h-3" />
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Spent: ₹{budget.spent.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                <span>Allocated: ₹{budget.allocated.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-              </div>
-            </div>
-          ))}
-          <div className="text-center py-6">
-            <PieChart className="mx-auto h-12 w-12 text-muted-foreground mb-2" />
-            <p className="text-muted-foreground">
-              Full budget management, including setting up custom budgets, tracking progress with charts, and receiving alerts, will be available soon.
-            </p>
-          </div>
+        <CardContent className="space-y-4">
+             <Progress value={overallPercentage > 100 ? 100 : overallPercentage} className="h-4" />
+             <div className="flex justify-between text-lg font-medium">
+                <span>Total Spent: ₹{totalSpent.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span>Total Budgeted: ₹{totalBudgeted.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+             </div>
         </CardContent>
       </Card>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {budgetStatus.map((budget) => (
+          <Card key={budget.category} className="flex flex-col">
+            <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
+              <CardTitle className="text-base font-medium">{budget.category}</CardTitle>
+              <div className={cn("text-sm font-bold text-right", getStatusColor(budget.status))}>
+                  {budget.status === 'over' 
+                    ? `Over by ₹${Math.abs(budget.remaining).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` 
+                    : `₹${budget.remaining.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Left`
+                  }
+              </div>
+            </CardHeader>
+            <CardContent className="flex-grow">
+              <Progress 
+                value={budget.percentage > 100 ? 100 : budget.percentage} 
+                className="h-3 [&>div]:"
+                indicatorStyle={getProgressIndicatorStyle(budget.status)}
+              />
+              <div className="flex justify-between text-xs text-muted-foreground mt-2">
+                <span>Spent: ₹{budget.spent.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span>Budget: ₹{budget.limit.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              </div>
+            </CardContent>
+             {budget.status !== 'healthy' && (
+                <CardFooter className="text-xs pt-3 pb-4">
+                    <div className={cn("flex items-center p-2 rounded-md w-full", 
+                        budget.status === 'nearing' && 'bg-orange-500/10 text-orange-500', 
+                        budget.status === 'over' && 'bg-destructive/10 text-destructive'
+                    )}>
+                        {budget.status === 'nearing' && <Info className="mr-2 h-4 w-4 flex-shrink-0" />}
+                        {budget.status === 'over' && <AlertTriangle className="mr-2 h-4 w-4 flex-shrink-0" />}
+                        <p>
+                            {budget.status === 'nearing' && `You've used ${budget.percentage.toFixed(0)}% of your budget.`}
+                            {budget.status === 'over' && `You are ${budget.percentage.toFixed(0)}% over your budget.`}
+                        </p>
+                    </div>
+                </CardFooter>
+            )}
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }
+
+    
