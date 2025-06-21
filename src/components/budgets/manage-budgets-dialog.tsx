@@ -17,7 +17,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import type { CategoryBudget } from '@/lib/types';
 import LoadingSpinner from '@/components/ui/loading-spinner';
-import { Save } from 'lucide-react';
+import { Save, Trash2, PlusCircle } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 
 interface ManageBudgetsDialogProps {
@@ -35,12 +36,16 @@ export default function ManageBudgetsDialog({
 }: ManageBudgetsDialogProps) {
   const [editedBudgets, setEditedBudgets] = useState<CategoryBudget[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [newCategory, setNewCategory] = useState('');
+  const [newLimit, setNewLimit] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
     // When the dialog opens, clone the budgets to allow for editing without affecting the original state until save.
     if (isOpen) {
       setEditedBudgets(JSON.parse(JSON.stringify(budgets)));
+      setNewCategory('');
+      setNewLimit('');
     }
   }, [isOpen, budgets]);
 
@@ -53,6 +58,30 @@ export default function ManageBudgetsDialog({
         budget.category === category ? { ...budget, limit: newLimit } : budget
       )
     );
+  };
+  
+  const handleRemoveBudget = (categoryToRemove: string) => {
+    setEditedBudgets((prev) => prev.filter(b => b.category !== categoryToRemove));
+  };
+
+  const handleAddBudget = () => {
+    const limit = Number(newLimit);
+    if (!newCategory.trim()) {
+      toast({ title: "Invalid Name", description: "Category name cannot be empty.", variant: 'destructive' });
+      return;
+    }
+    if (editedBudgets.some(b => b.category.toLowerCase() === newCategory.trim().toLowerCase())) {
+       toast({ title: "Category Exists", description: `A budget for "${newCategory}" already exists.`, variant: 'destructive' });
+      return;
+    }
+    if (isNaN(limit) || limit < 0) {
+      toast({ title: "Invalid Limit", description: "Please enter a valid, non-negative number for the limit.", variant: 'destructive' });
+      return;
+    }
+
+    setEditedBudgets((prev) => [...prev, { category: newCategory.trim(), limit }]);
+    setNewCategory('');
+    setNewLimit('');
   };
 
   const handleSaveChanges = () => {
@@ -74,28 +103,65 @@ export default function ManageBudgetsDialog({
         <DialogHeader>
           <DialogTitle>Manage Budgets</DialogTitle>
           <DialogDescription>
-            Set your monthly spending limits for each category. Click save when you're done.
+            Add, remove, or edit your monthly spending limits for each category.
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="h-72 w-full pr-4">
-          <div className="space-y-4 py-4">
-            {editedBudgets.map((budget) => (
-              <div key={budget.category} className="grid grid-cols-3 items-center gap-4">
-                <Label htmlFor={`budget-${budget.category}`} className="col-span-1 text-right">
-                  {budget.category}
-                </Label>
-                <Input
-                  id={`budget-${budget.category}`}
-                  type="number"
-                  value={budget.limit}
-                  onChange={(e) => handleBudgetChange(budget.category, e.target.value)}
-                  className="col-span-2"
-                  placeholder="e.g., 20000"
-                />
-              </div>
-            ))}
+
+        <div className="space-y-4 py-4">
+          {/* Add new budget form */}
+          <div className="space-y-2">
+            <h4 className="font-medium text-sm">Add New Budget</h4>
+            <div className="flex items-center gap-2">
+              <Input
+                placeholder="Category Name"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+              />
+              <Input
+                type="number"
+                placeholder="Limit (₹)"
+                value={newLimit}
+                onChange={(e) => setNewLimit(e.target.value)}
+                className="w-32"
+              />
+              <Button size="icon" onClick={handleAddBudget}>
+                <PlusCircle className="h-4 w-4" />
+                <span className="sr-only">Add Budget</span>
+              </Button>
+            </div>
           </div>
-        </ScrollArea>
+          
+          <Separator />
+
+          {/* Existing budgets list */}
+          <ScrollArea className="h-60 w-full pr-4">
+            <div className="space-y-4">
+              {editedBudgets.map((budget) => (
+                <div key={budget.category} className="grid grid-cols-[1fr,auto,auto] items-center gap-2">
+                  <Label htmlFor={`budget-${budget.category}`} className="truncate">
+                    {budget.category}
+                  </Label>
+                  <Input
+                    id={`budget-${budget.category}`}
+                    type="number"
+                    value={budget.limit}
+                    onChange={(e) => handleBudgetChange(budget.category, e.target.value)}
+                    className="w-32"
+                    placeholder="e.g., 20000"
+                  />
+                  <Button variant="ghost" size="icon" onClick={() => handleRemoveBudget(budget.category)}>
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                    <span className="sr-only">Remove {budget.category}</span>
+                  </Button>
+                </div>
+              ))}
+              {editedBudgets.length === 0 && (
+                 <p className="text-sm text-muted-foreground text-center py-4">No budgets added yet. Add one above to get started.</p>
+              )}
+            </div>
+          </ScrollArea>
+        </div>
+
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
