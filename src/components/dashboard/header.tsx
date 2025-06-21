@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -35,7 +36,7 @@ const mainNavItems = [
   { href: '/dashboard', label: 'Overview', icon: Home },
   { href: '/dashboard/transactions', label: 'Transactions', icon: CreditCard },
   { href: '/dashboard/reports', label: 'Reports', icon: BarChart3 },
-  { href: '/dashboard/budgets', label: 'Budgets', icon: PieChart, disabled: true },
+  { href: '/dashboard/budgets', label: 'Budgets', icon: PieChart },
 ];
 
 const secondaryNavItems = [
