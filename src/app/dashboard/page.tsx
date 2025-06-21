@@ -1,18 +1,31 @@
+"use client";
 
+import { useState, useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import RecentTransactionsList from '@/components/transactions/recent-transactions-list';
 import ExpenseCategoryPieChart from '@/components/charts/expense-category-pie-chart';
 import MonthlyTrendsLineChart from '@/components/charts/monthly-trends-line-chart';
 import type { Transaction } from '@/lib/types'; 
-import { Wallet, TrendingUp, TrendingDown, ListChecks, LineChart as LineChartIconLucide, PieChart as PieChartIcon } from 'lucide-react';
+import { Wallet, TrendingUp, TrendingDown, ListChecks, LineChart as LineChartIconLucide, PieChart as PieChartIcon, CalendarIcon } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import type { DateRange } from 'react-day-picker';
+import { format, subDays, startOfMonth, endOfMonth } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 // Dummy data for now - will be replaced with Firestore data
 const dummyTransactions: Transaction[] = [
-  { id: '1', userId: 'dummyUser', date: new Date(2024, 6, 15), category: 'Groceries', amount: -5075, type: 'expense', description: 'Weekly shopping' },
-  { id: '2', userId: 'dummyUser', date: new Date(2024, 6, 14), category: 'Salary', amount: 250000, type: 'income', description: 'July Salary' },
-  { id: '3', userId: 'dummyUser', date: new Date(2024, 6, 13), category: 'Utilities', amount: -12000, type: 'expense', description: 'Electricity Bill' },
-  { id: '4', userId: 'dummyUser', date: new Date(2024, 6, 12), category: 'Freelance', amount: 30000, type: 'income', description: 'Project X' },
-  { id: '5', userId: 'dummyUser', date: new Date(2024, 6, 11), category: 'Entertainment', amount: -3550, type: 'expense', description: 'Movie tickets' },
+  // Original Data (for this-month filter)
+  { id: '1', userId: 'dummyUser', date: new Date(), category: 'Groceries', amount: -5075, type: 'expense', description: 'Weekly shopping' },
+  { id: '2', userId: 'dummyUser', date: new Date(), category: 'Salary', amount: 250000, type: 'income', description: 'July Salary' },
+  // New Data for filtering demo
+  { id: '3', userId: 'dummyUser', date: subDays(new Date(), 2), category: 'Dining Out', amount: -2500, type: 'expense', description: 'Dinner' },
+  { id: '4', userId: 'dummyUser', date: subDays(new Date(), 4), category: 'Shopping', amount: -8000, type: 'expense', description: 'New shoes' },
+  { id: '5', userId: 'dummyUser', date: subDays(new Date(), 8), category: 'Gift', amount: 5000, type: 'income', description: 'Birthday gift' },
+  { id: '6', userId: 'dummyUser', date: subDays(new Date(), 12), category: 'Transport', amount: -1500, type: 'expense', description: 'Cab fare' },
+  { id: '7', userId: 'dummyUser', date: new Date(2024, 5, 15), category: 'Freelance', amount: 30000, type: 'income', description: 'Project X (Last Month)' },
 ];
 
 const dummyExpenseData = [
@@ -39,6 +52,48 @@ export default function DashboardPage() {
   const currentBalance = 585025;
   const monthlyIncome = 320000;
   const monthlyExpenses = -185050;
+  
+  const [filter, setFilter] = useState('this-month');
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+
+  const filteredTransactions = useMemo(() => {
+    const now = new Date();
+    let startDate: Date, endDate: Date;
+
+    switch (filter) {
+      case 'last-5-days':
+        startDate = subDays(now, 4); // Includes today
+        endDate = now;
+        break;
+      case 'last-10-days':
+        startDate = subDays(now, 9); // Includes today
+        endDate = now;
+        break;
+      case 'custom':
+        if (dateRange?.from) {
+          startDate = dateRange.from;
+          endDate = dateRange.to || dateRange.from;
+        } else {
+          return []; // If custom is selected but no date is chosen, show nothing
+        }
+        break;
+      case 'this-month':
+      default:
+        startDate = startOfMonth(now);
+        endDate = endOfMonth(now);
+        break;
+    }
+    
+    // Create new Date objects for start and end to avoid mutating other dates
+    const start = new Date(startDate.setHours(0, 0, 0, 0));
+    const end = new Date(endDate.setHours(23, 59, 59, 999));
+
+    return dummyTransactions.filter(t => {
+        const transactionDate = t.date instanceof Date ? t.date : t.date.toDate();
+        return transactionDate >= start && transactionDate <= end;
+    });
+  }, [filter, dateRange]);
+
 
   return (
     <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
@@ -89,13 +144,13 @@ export default function DashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <div>
               <CardDescription>Total Transactions</CardDescription>
-              <CardTitle className="text-4xl">{dummyTransactions.length}</CardTitle>
+              <CardTitle className="text-4xl">{filteredTransactions.length}</CardTitle>
             </div>
             <ListChecks className="h-8 w-8 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-xs text-muted-foreground">
-              This month
+              In selected period
             </div>
           </CardContent>
         </Card>
@@ -127,12 +182,66 @@ export default function DashboardPage() {
         </Card>
       </div>
       <Card>
-        <CardHeader className="px-7">
-          <CardTitle>Recent Transactions</CardTitle>
-          <CardDescription>Your latest financial activities.</CardDescription>
+        <CardHeader className="px-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <CardTitle>Recent Transactions</CardTitle>
+                <CardDescription>Your latest financial activities.</CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+                <Select value={filter} onValueChange={(value) => { setFilter(value); if (value !== 'custom') setDateRange(undefined); }}>
+                    <SelectTrigger className="w-auto sm:w-[180px]">
+                        <SelectValue placeholder="Filter by date" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="this-month">This Month</SelectItem>
+                        <SelectItem value="last-5-days">Last 5 Days</SelectItem>
+                        <SelectItem value="last-10-days">Last 10 Days</SelectItem>
+                        <SelectItem value="custom">Custom Range</SelectItem>
+                    </SelectContent>
+                </Select>
+                {filter === 'custom' && (
+                <Popover>
+                    <PopoverTrigger asChild>
+                    <Button
+                        id="date"
+                        variant={"outline"}
+                        className={cn(
+                        "w-full sm:w-[240px] justify-start text-left font-normal",
+                        !dateRange && "text-muted-foreground"
+                        )}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {dateRange?.from ? (
+                        dateRange.to ? (
+                            <>
+                            {format(dateRange.from, "LLL dd, y")} -{" "}
+                            {format(dateRange.to, "LLL dd, y")}
+                            </>
+                        ) : (
+                            format(dateRange.from, "LLL dd, y")
+                        )
+                        ) : (
+                        <span>Pick a date range</span>
+                        )}
+                    </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="end">
+                    <Calendar
+                        initialFocus
+                        mode="range"
+                        defaultMonth={dateRange?.from}
+                        selected={dateRange}
+                        onSelect={setDateRange}
+                        numberOfMonths={2}
+                        disabled={(date) => date > new Date() || date < new Date("2000-01-01")}
+                    />
+                    </PopoverContent>
+                </Popover>
+                )}
+            </div>
         </CardHeader>
         <CardContent>
-          <RecentTransactionsList transactions={dummyTransactions.slice(0, 5)} />
+          <RecentTransactionsList transactions={filteredTransactions.slice(0, 5)} />
         </CardContent>
       </Card>
     </div>
